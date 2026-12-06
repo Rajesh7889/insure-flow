@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import styles from './page.module.css';
-import { Button } from '@/components';
 
 type ApiResponse = {
   message?: string;
@@ -39,8 +38,6 @@ export default function Index() {
 
   return (
     <div className={styles.page}>
-      <Button onClick={handleClick} isLoading={isLoading} />
-
       {message && <p>API response: {message}</p>}
       {error && <p style={{ color: 'red' }}>{error}</p>}
     </div>
