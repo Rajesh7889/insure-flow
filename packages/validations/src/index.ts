@@ -1,1 +1,1 @@
-export * from './lib/validations.js';
+export * from './validations/index.js';
