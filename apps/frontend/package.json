@@ -6,8 +6,16 @@
     "sourceRoot": "apps/frontend/src"
   },
   "dependencies": {
+    "lucide-react": "^1.88.0",
     "next": "~16.4.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "postcss": "^8.5.34",
+    "tailwind-scrollbar": "^4.0.2",
+    "tailwindcss": "^4.3.5"
   }
 }
