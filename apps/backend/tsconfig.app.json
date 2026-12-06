@@ -10,6 +10,9 @@
   "exclude": ["eslint.config.js", "eslint.config.cjs", "eslint.config.mjs"],
   "references": [
     {
+      "path": "../../packages/services/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/database/tsconfig.lib.json"
     }
   ]
