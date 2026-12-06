@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import type { TFormDefinitionFilter } from '@org/validations';
-import { FormDefinitionService } from './form-defination.service.js';
+import { FormDefinitionService } from './form-definition.service.js';
 
 const formDefinitionService = new FormDefinitionService();
 

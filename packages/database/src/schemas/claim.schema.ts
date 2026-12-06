@@ -1,9 +1,20 @@
-import { Schema, model, Document } from 'mongoose';
-import type { TClaim, TClaimAction, TClaimStatus } from '@org/validations';
+import { Schema, model, type Document, type Types } from 'mongoose';
+import type { TClaim, TClaimAction, TClaimHistory, TClaimStatus } from '@org/validations';
 
-export interface ClaimDocument extends Document, Omit<TClaim, '_id'> {}
+export interface ClaimDocument extends Document, Omit<TClaim, '_id' | 'workflowVersionId'> {
+  organizationId: Types.ObjectId;
+  customerId: Types.ObjectId;
+  productId: Types.ObjectId;
+  formVersionId: Types.ObjectId;
+  workflowVersionId?: Types.ObjectId;
+  assignedReviewerId?: Types.ObjectId;
+}
 
-const ClaimHistorySchema = new Schema(
+export interface ClaimHistoryDocument extends Document, Omit<TClaimHistory, '_id'> {
+  actorId: Types.ObjectId;
+}
+
+const ClaimHistorySchema = new Schema<ClaimHistoryDocument>(
   {
     action: {
       type: String,
@@ -24,16 +35,31 @@ const ClaimHistorySchema = new Schema(
       ref: 'User',
       required: [true, 'history actorId is required'],
     },
-    fromStageId: String,
-    toStageId: String,
-    comment: String,
-    metadata: Schema.Types.Mixed,
+    fromStageId: {
+      type: String,
+      trim: true,
+    },
+    toStageId: {
+      type: String,
+      trim: true,
+    },
+    comment: {
+      type: String,
+      trim: true,
+      maxlength: 2000,
+    },
+    metadata: {
+      type: Schema.Types.Mixed,
+      default: {},
+    },
     occurredAt: {
       type: Date,
       default: Date.now,
     },
   },
-  { _id: false },
+  {
+    _id: false,
+  },
 );
 
 const ClaimSchema = new Schema<ClaimDocument>(
@@ -64,22 +90,24 @@ const ClaimSchema = new Schema<ClaimDocument>(
     workflowVersionId: {
       type: Schema.Types.ObjectId,
       ref: 'WorkflowDefinition',
-      required: [true, 'workflowVersionId is required'],
     },
     formSnapshot: {
       type: Schema.Types.Mixed,
       required: [true, 'formSnapshot is required'],
+      default: {},
     },
     workflowSnapshot: {
       type: Schema.Types.Mixed,
-      required: [true, 'workflowSnapshot is required'],
+      default: {},
     },
     formData: {
       type: Schema.Types.Mixed,
+      required: [true, 'formData is required'],
       default: {},
     },
     amount: {
       type: Number,
+      required: [true, 'amount is required'],
       default: 0,
       min: [0, 'amount cannot be negative'],
     },
@@ -102,14 +130,23 @@ const ClaimSchema = new Schema<ClaimDocument>(
       default: 'DRAFT',
       index: true,
     },
-    currentStageId: String,
+    currentStageId: {
+      type: String,
+      trim: true,
+    },
     assignedReviewerId: {
       type: Schema.Types.ObjectId,
       ref: 'User',
     },
-    submittedAt: Date,
-    completedAt: Date,
-    dueAt: Date,
+    submittedAt: {
+      type: Date,
+    },
+    completedAt: {
+      type: Date,
+    },
+    dueAt: {
+      type: Date,
+    },
     history: {
       type: [ClaimHistorySchema],
       default: [],
@@ -121,12 +158,22 @@ const ClaimSchema = new Schema<ClaimDocument>(
   },
 );
 
-ClaimSchema.index({ organizationId: 1, status: 1, createdAt: -1 });
+ClaimSchema.index({
+  organizationId: 1,
+  status: 1,
+  createdAt: -1,
+});
 
 ClaimSchema.index({
   organizationId: 1,
   productId: 1,
   status: 1,
+});
+
+ClaimSchema.index({
+  organizationId: 1,
+  customerId: 1,
+  createdAt: -1,
 });
 
 export const ClaimModel = model<ClaimDocument>('Claim', ClaimSchema);

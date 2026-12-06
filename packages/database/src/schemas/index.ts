@@ -6,4 +6,4 @@ export * from './insurance-product.schema.js';
 export * from './notification.schema.js';
 export * from './organization.schema.js';
 export * from './user.schema.js';
-export * from './workflow-defination.schema.js';
+export * from './workflow.schema.js';

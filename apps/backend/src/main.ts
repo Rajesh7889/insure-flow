@@ -6,6 +6,7 @@ import {
   formDefinitionRouter,
   insuranceProductRouter,
   workflowDefinitionRouter,
+  claimRouter,
 } from '@org/services';
 const app = express();
 
@@ -19,7 +20,7 @@ app.use('/api/auth', authRouter.default);
 app.use('/api/insurance-products', insuranceProductRouter.default);
 app.use('/api/form-definitions', formDefinitionRouter.default);
 app.use('/api/workflow-definitions', workflowDefinitionRouter.default);
-
+app.use('/api/claims', claimRouter.default);
 app.use(errorHandler);
 
 async function bootstrap() {
