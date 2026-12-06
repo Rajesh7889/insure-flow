@@ -23,6 +23,6 @@
   "dependencies": {
     "tslib": "^2.3.0",
     "mongoose": "^9.13.2",
-    "@org/validations": "workspace:*"
+    "@org/validations": "*"
   }
 }

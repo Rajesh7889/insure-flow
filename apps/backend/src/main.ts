@@ -1,15 +1,25 @@
 import express from 'express';
 import { connectDatabase } from '@org/database';
-
+import { authRouter, errorHandler } from '@org/services';
 const app = express();
 
 app.use(express.json());
 
+app.get('/api/health', (_req, res) => {
+  res.json({ success: true, message: 'InsureFlow API is running' });
+});
+
+app.use('/api/auth', authRouter.default);
+
+app.use(errorHandler);
+
 async function bootstrap() {
   await connectDatabase();
 
-  app.listen(3333, () => {
-    console.log('Backend running on http://localhost:3333');
+  const port = process.env.PORT ?? 3333;
+
+  app.listen(port, () => {
+    console.log(`Backend running on http://localhost:${port}`);
   });
 }
 
