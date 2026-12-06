@@ -23,6 +23,15 @@
     },
     {
       "path": "./apps/backend"
+    },
+    {
+      "path": "./packages/database"
+    },
+    {
+      "path": "./packages/validations"
+    },
+    {
+      "path": "./packages/services"
     }
   ],
   "compilerOptions": {}

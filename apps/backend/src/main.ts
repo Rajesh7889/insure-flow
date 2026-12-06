@@ -7,10 +7,11 @@ import express from 'express';
 import * as path from 'path';
 
 const app = express();
-
+console.log('reaching here');
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
 app.get('/api', (req, res) => {
+  console.log('reaching here...');
   res.send({ message: 'Welcome to backend!' });
 });
 
