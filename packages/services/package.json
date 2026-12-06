@@ -28,6 +28,7 @@
     "@org/database": "*",
     "@org/validations": "*",
     "zod": "^4.6.7",
-    "mongoose": "^9.13.2"
+    "mongoose": "^9.13.2",
+    "multer": "^2.5.0"
   }
 }

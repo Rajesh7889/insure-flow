@@ -37,7 +37,12 @@ export default [
             },
             {
               sourceTag: 'scope:database',
-              onlyDependOnLibsWithTags: ['scope:shared', 'scope:database'],
+              onlyDependOnLibsWithTags: [
+                'scope:shared',
+                'scope:database',
+                'scope:services',
+                'scope:validations',
+              ],
             },
             {
               sourceTag: 'scope:validations',
