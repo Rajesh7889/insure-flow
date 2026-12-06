@@ -1,7 +1,11 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, model, type Document, type Types } from 'mongoose';
 import type { TNotification, TNotificationType } from '@org/validations';
 
-export interface NotificationDocument extends Document, Omit<TNotification, '_id'> {}
+export interface NotificationDocument extends Document, Omit<TNotification, '_id'> {
+  organizationId: Types.ObjectId;
+  recipientId: Types.ObjectId;
+  entityId: Types.ObjectId;
+}
 
 const NotificationSchema = new Schema<NotificationDocument>(
   {
@@ -11,15 +15,11 @@ const NotificationSchema = new Schema<NotificationDocument>(
       required: [true, 'organizationId is required'],
       index: true,
     },
-    userId: {
+    recipientId: {
       type: Schema.Types.ObjectId,
       ref: 'User',
-      required: [true, 'userId is required'],
+      required: [true, 'recipientId is required'],
       index: true,
-    },
-    claimId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Claim',
     },
     type: {
       type: String,
@@ -27,23 +27,43 @@ const NotificationSchema = new Schema<NotificationDocument>(
         'CLAIM_ASSIGNED',
         'CLAIM_APPROVED',
         'CLAIM_REJECTED',
-        'INFORMATION_REQUESTED',
-        'CLAIM_SUBMITTED',
-        'DOCUMENT_UPLOADED',
+        'CLAIM_INFORMATION_REQUESTED',
+        'CLAIM_FORWARDED',
+        'DOCUMENT_REVIEWED',
       ] as TNotificationType[],
       required: [true, 'notification type is required'],
+      index: true,
     },
     title: {
       type: String,
-      required: [true, 'title is required'],
+      required: [true, 'notification title is required'],
       trim: true,
+      maxlength: 200,
     },
     message: {
       type: String,
-      required: [true, 'message is required'],
+      required: [true, 'notification message is required'],
       trim: true,
+      maxlength: 1000,
     },
-    readAt: Date,
+    entityType: {
+      type: String,
+      enum: ['CLAIM', 'DOCUMENT'],
+      required: [true, 'entityType is required'],
+    },
+    entityId: {
+      type: Schema.Types.ObjectId,
+      required: [true, 'entityId is required'],
+      index: true,
+    },
+    isRead: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    readAt: {
+      type: Date,
+    },
   },
   {
     timestamps: true,
@@ -53,8 +73,9 @@ const NotificationSchema = new Schema<NotificationDocument>(
 
 NotificationSchema.index({
   organizationId: 1,
-  userId: 1,
-  readAt: 1,
+  recipientId: 1,
+  isRead: 1,
+  createdAt: -1,
 });
 
 export const NotificationModel = model<NotificationDocument>('Notification', NotificationSchema);

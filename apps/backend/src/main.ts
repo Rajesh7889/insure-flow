@@ -24,6 +24,7 @@ app.use('/api/form-definitions', formDefinitionRouter.default);
 app.use('/api/workflow-definitions', workflowDefinitionRouter.default);
 app.use('/api/claims', claimRouter.default);
 app.use('/api/claims', claimDocumentRouter.default);
+app.use('/api/notifications', notificationRouter);
 
 app.use(errorHandler);
 

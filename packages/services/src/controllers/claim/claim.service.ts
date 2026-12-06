@@ -17,7 +17,11 @@ import { ApiError, NotFoundError } from '../../common/api-error.js';
 import { buildPagination, buildPaginationResponse } from '../../common/pagination.util.js';
 import { WorkflowExecutionService } from '../workflow-execution/workflow-execution.service.js';
 import { ClaimFormValidationService } from '../claim-form-validation/claim-form-validation.service.js';
+import { AuditService } from '../audit/audit.service.js';
+import { NotificationService } from '../notification/notification.service.js';
 
+const auditService = new AuditService();
+const notificationService = new NotificationService();
 const workflowExecutionService = new WorkflowExecutionService();
 const claimFormValidationService = new ClaimFormValidationService();
 export class ClaimService {
@@ -288,6 +292,24 @@ export class ClaimService {
 
     await claim.save();
 
+    await auditService.createAuditLog({
+      organizationId,
+      actorId: customerId,
+      entityType: 'CLAIM',
+      entityId: claim._id.toString(),
+      action: 'CLAIM_SUBMITTED',
+      previousState: {
+        status: 'DRAFT',
+      },
+      newState: {
+        status: 'SUBMITTED',
+        currentStageId: claim.currentStageId,
+      },
+      metadata: {
+        workflowVersion: workflowInitialization.workflowVersion,
+      },
+    });
+
     return claim;
   }
 
@@ -359,6 +381,16 @@ export class ClaimService {
         comment: input.comment,
         occurredAt: new Date(),
       });
+
+      await notificationService.createNotification({
+        organizationId,
+        recipientId: claim.customerId.toString(),
+        type: 'CLAIM_APPROVED',
+        title: 'Claim approved',
+        message: `Your claim ${claim._id.toString()} has been approved.`,
+        entityType: 'CLAIM',
+        entityId: claim._id.toString(),
+      });
     }
 
     if (input.action === 'REJECT') {
@@ -375,6 +407,16 @@ export class ClaimService {
         comment: input.comment,
         occurredAt: new Date(),
       });
+
+      await notificationService.createNotification({
+        organizationId,
+        recipientId: claim.customerId.toString(),
+        type: 'CLAIM_REJECTED',
+        title: 'Claim rejected',
+        message: input.comment ?? 'Your claim has been rejected.',
+        entityType: 'CLAIM',
+        entityId: claim._id.toString(),
+      });
     }
 
     if (input.action === 'REQUEST_INFORMATION') {
@@ -386,6 +428,16 @@ export class ClaimService {
         fromStageId,
         comment: input.requestedInformation,
         occurredAt: new Date(),
+      });
+
+      await notificationService.createNotification({
+        organizationId,
+        recipientId: claim.customerId.toString(),
+        type: 'CLAIM_INFORMATION_REQUESTED',
+        title: 'Additional information requested',
+        message: input.requestedInformation ?? 'Additional information is required for your claim.',
+        entityType: 'CLAIM',
+        entityId: claim._id.toString(),
       });
     }
 
