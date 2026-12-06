@@ -22,7 +22,7 @@ export class FormSubmissionService {
   ): TValidationResult {
     const errors: TFieldError[] = [];
 
-    const allFields = this.collectFields(definition.fields);
+    const allFields = this.collectFields(definition.definition.fields);
     const fieldMap = new Map<string, TFormField>(allFields.map((field) => [field.id, field]));
 
     const calculatedValues = this.calculateFields(allFields, submittedData, errors);

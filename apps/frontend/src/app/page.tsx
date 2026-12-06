@@ -19,7 +19,7 @@ export default function Index() {
     setMessage(null);
 
     try {
-      const response = await fetch('/api', {
+      const response = await fetch('/api/health', {
         method: 'GET',
         cache: 'no-store',
       });

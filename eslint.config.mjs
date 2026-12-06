@@ -50,7 +50,7 @@ export default [
             },
             {
               sourceTag: 'scope:services',
-              onlyDependOnLibsWithTags: ['scope:shared', 'scope:services'],
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:services', '@org/validations'],
             },
           ],
         },

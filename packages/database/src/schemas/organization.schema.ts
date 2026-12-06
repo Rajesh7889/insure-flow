@@ -25,6 +25,4 @@ const OrganizationSchema = new Schema<OrganizationDocument>(
   },
 );
 
-OrganizationSchema.index({ slug: 1 }, { unique: true });
-
 export const OrganizationModel = model<OrganizationDocument>('Organization', OrganizationSchema);
