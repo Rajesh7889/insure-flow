@@ -9,3 +9,4 @@ export * from './organization.types.ts';
 export * from './form-definition.types.ts';
 export * from './document.types.ts';
 export * from './notification.types.ts';
+export * from './dashboard.types.ts';
