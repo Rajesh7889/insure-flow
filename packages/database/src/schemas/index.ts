@@ -1,5 +1,5 @@
 export * from './audit-log.schema.js';
-export * from './claim-document.schema.js';
+export * from './document.schema.js';
 export * from './claim.schema.js';
 export * from './form-defination.schema.js';
 export * from './insurance-product.schema.js';

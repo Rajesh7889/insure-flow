@@ -5,3 +5,4 @@ export * from './claim-schema.js';
 export * from './workflow-schema.js';
 export * from './organization-schema.js';
 export * from './form-definition-schema.js';
+export * from './document-schema.js';

@@ -16,7 +16,10 @@ import type {
 import { ApiError, NotFoundError } from '../../common/api-error.js';
 import { buildPagination, buildPaginationResponse } from '../../common/pagination.util.js';
 import { WorkflowExecutionService } from '../workflow-execution/workflow-execution.service.js';
+import { ClaimFormValidationService } from '../claim-form-validation/claim-form-validation.service.js';
 
+const workflowExecutionService = new WorkflowExecutionService();
+const claimFormValidationService = new ClaimFormValidationService();
 export class ClaimService {
   async createClaim(
     organizationId: string,
@@ -253,12 +256,13 @@ export class ClaimService {
       ...input.formData,
     };
 
+    claimFormValidationService.validateFormData(formDefinition.definition, formData);
+
     const workflowContext = {
       amount: claim.amount,
       insuranceType: product.type,
       formData,
     };
-    const workflowExecutionService = new WorkflowExecutionService();
     const workflowInitialization = workflowExecutionService.initializeClaimWorkflow(
       workflowDefinition as unknown as TWorkflowDefinition,
       workflowContext,
