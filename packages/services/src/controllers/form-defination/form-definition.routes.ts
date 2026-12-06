@@ -9,12 +9,13 @@ import { authenticate } from '../../middleware/authenticate.middleware.js';
 import { requireRoles } from '../../middleware/authorize.middleware.js';
 import { validate } from '../../middleware/validate.middleware.js';
 import {
-  archiveForm,
-  createForm,
-  getForm,
-  listForms,
-  publishForm,
-  updateDraftForm,
+  archiveFormDefinition,
+  createFormDefinition,
+  getFormDefinition,
+  getPublishedFormDefinition,
+  listFormDefinitions,
+  publishFormDefinition,
+  updateDraftFormDefinition,
 } from './form-definition.controller.js';
 
 const formDefinitionRouter = Router();
@@ -25,21 +26,27 @@ formDefinitionRouter.post(
   '/',
   requireRoles('ORGANIZATION_ADMIN'),
   validate(createFormDefinitionSchema, 'body'),
-  createForm,
+  createFormDefinition,
 );
 
 formDefinitionRouter.get(
   '/',
   requireRoles('ORGANIZATION_ADMIN', 'CLAIMS_OFFICER', 'REVIEWER', 'CUSTOMER'),
   validate(formDefinitionFilterSchema, 'query'),
-  listForms,
+  listFormDefinitions,
+);
+
+formDefinitionRouter.get(
+  '/published/product/:productId',
+  requireRoles('ORGANIZATION_ADMIN', 'CLAIMS_OFFICER', 'REVIEWER', 'CUSTOMER'),
+  getPublishedFormDefinition,
 );
 
 formDefinitionRouter.get(
   '/:id',
   requireRoles('ORGANIZATION_ADMIN', 'CLAIMS_OFFICER', 'REVIEWER', 'CUSTOMER'),
   validate(formDefinitionParamsSchema, 'params'),
-  getForm,
+  getFormDefinition,
 );
 
 formDefinitionRouter.patch(
@@ -47,21 +54,21 @@ formDefinitionRouter.patch(
   requireRoles('ORGANIZATION_ADMIN'),
   validate(formDefinitionParamsSchema, 'params'),
   validate(updateFormDefinitionSchema, 'body'),
-  updateDraftForm,
+  updateDraftFormDefinition,
 );
 
 formDefinitionRouter.post(
   '/:id/publish',
   requireRoles('ORGANIZATION_ADMIN'),
   validate(formDefinitionParamsSchema, 'params'),
-  publishForm,
+  publishFormDefinition,
 );
 
 formDefinitionRouter.post(
   '/:id/archive',
   requireRoles('ORGANIZATION_ADMIN'),
   validate(formDefinitionParamsSchema, 'params'),
-  archiveForm,
+  archiveFormDefinition,
 );
 
 export default formDefinitionRouter;

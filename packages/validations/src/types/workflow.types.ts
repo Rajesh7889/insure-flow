@@ -42,4 +42,6 @@ export type TWorkflowDefinition = TBaseEntity & {
   stages: TWorkflowStage[];
   publishedAt?: Date;
   archivedAt?: Date;
+  createdBy: string | Types.ObjectId;
+  publishedBy?: string | Types.ObjectId;
 };

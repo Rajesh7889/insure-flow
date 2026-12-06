@@ -6,6 +6,6 @@ export * from './user.types.ts';
 export * from './workflow.types.ts';
 export * from './audit-log.types.ts';
 export * from './organization.types.ts';
-export * from './form.types.ts';
+export * from './form-definition.types.ts';
 export * from './claim-document.types.ts';
 export * from './notification.types.ts';

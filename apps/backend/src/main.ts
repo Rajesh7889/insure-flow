@@ -5,6 +5,7 @@ import {
   errorHandler,
   formDefinitionRouter,
   insuranceProductRouter,
+  workflowDefinitionRouter,
 } from '@org/services';
 const app = express();
 
@@ -17,6 +18,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRouter.default);
 app.use('/api/insurance-products', insuranceProductRouter.default);
 app.use('/api/form-definitions', formDefinitionRouter.default);
+app.use('/api/workflow-definitions', workflowDefinitionRouter.default);
 
 app.use(errorHandler);
 

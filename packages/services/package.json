@@ -22,9 +22,12 @@
   },
   "dependencies": {
     "tslib": "^2.3.0",
-    "jsonwebtoken": "^9.0.0",
-    "@org/database": "*",
+    "bcryptjs": "^3.0.2",
     "express": "^5.1.0",
-    "zod": "^4.6.7"
+    "jsonwebtoken": "^9.0.3",
+    "@org/database": "*",
+    "@org/validations": "*",
+    "zod": "^4.6.7",
+    "mongoose": "^9.13.2"
   }
 }

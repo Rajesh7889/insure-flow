@@ -1,3 +1,6 @@
+import type { Types } from 'mongoose';
+import type { TBaseEntity } from './common.types.js';
+
 export type TFormFieldType =
   | 'TEXT'
   | 'NUMBER'
@@ -8,7 +11,7 @@ export type TFormFieldType =
   | 'FILE_UPLOAD'
   | 'REPEATABLE_GROUP';
 
-export type TFormStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+export type TFormDefinitionStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 
 export type TFormValidationType =
   'REQUIRED' | 'MIN' | 'MAX' | 'MIN_LENGTH' | 'MAX_LENGTH' | 'PATTERN';
@@ -60,39 +63,27 @@ export type TFormConditionalLogic = {
   visibilityRules: TFormVisibilityRule[];
 };
 
-export type TFormDefinition = {
+export type TFormDefinitionConfig = {
   fields: TFormField[];
-  conditionalLogic?: TFormConditionalLogic[];
+  conditionalLogic: TFormConditionalLogic[];
 };
 
-export type TFormDefinitionBase = {
-  organizationId: string;
-  insuranceProductId: string;
+export type TFormDefinition = TBaseEntity & {
+  organizationId: string | Types.ObjectId;
+  productId: string | Types.ObjectId;
   name: string;
   description?: string;
   version: number;
-  status: TFormStatus;
-  definition: TFormDefinition;
+  status: TFormDefinitionStatus;
+  definition: TFormDefinitionConfig;
   publishedAt?: Date;
-  publishedBy?: string;
-  createdBy: string;
-  createdAt: Date;
-  updatedAt: Date;
+  publishedBy?: string | Types.ObjectId;
+  createdBy: string | Types.ObjectId;
 };
 
-export type TCreateFormDefinition = {
-  insuranceProductId: string;
-  name: string;
-  description?: string;
-  definition: TFormDefinition;
-};
-
-export type TUpdateFormDefinition = Partial<
-  Pick<TFormDefinitionBase, 'name' | 'description' | 'definition'>
->;
-
-export type TPublishFormDefinition = {
-  organizationId: string;
+export type TFormDefinitionSnapshot = {
   formDefinitionId: string;
-  publishedBy: string;
+  version: number;
+  name: string;
+  definition: TFormDefinitionConfig;
 };

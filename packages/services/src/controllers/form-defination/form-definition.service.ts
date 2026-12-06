@@ -1,62 +1,58 @@
 import { Types } from 'mongoose';
-import { FormDefinitionModel, type TFormDefinitionDocument } from '@org/database';
+import { FormDefinitionModel, type FormDefinitionDocument } from '@org/database';
+import { ApiError, NotFoundError } from '../../common/api-error.js';
+import { buildPagination, buildPaginationResponse } from '../../common/pagination.util.js';
 import type {
   TCreateFormDefinitionInput,
   TFormDefinitionFilter,
   TUpdateFormDefinitionInput,
 } from '@org/validations';
-import { ApiError, NotFoundError } from '../../common/api-error.js';
-import { buildPagination, buildPaginationResponse } from '../../common/pagination.util.js';
 
 export class FormDefinitionService {
-  async createForm(
+  async createFormDefinition(
     organizationId: string,
     userId: string,
     input: TCreateFormDefinitionInput,
-  ): Promise<TFormDefinitionDocument> {
+  ): Promise<FormDefinitionDocument> {
     const existingDraft = await FormDefinitionModel.findOne({
       organizationId: new Types.ObjectId(organizationId),
-      insuranceProductId: new Types.ObjectId(input.insuranceProductId),
+      productId: new Types.ObjectId(input.productId),
       status: 'DRAFT',
     }).lean();
 
     if (existingDraft) {
-      throw new ApiError(409, 'A draft form already exists for this insurance product');
+      throw new ApiError(409, 'A draft form definition already exists for this product');
     }
 
-    const form = await FormDefinitionModel.create({
+    return FormDefinitionModel.create({
       ...input,
       organizationId,
       createdBy: userId,
       version: 1,
       status: 'DRAFT',
     });
-
-    return form;
   }
 
-  async listForms(
-    organizationId: string,
-    filters: TFormDefinitionFilter,
-  ): Promise<{
-    forms: TFormDefinitionDocument[];
-    pagination: {
-      page: number;
-      limit: number;
-      total: number;
-      totalPages: number;
-    };
-  }> {
+  async listFormDefinitions(organizationId: string, filters: TFormDefinitionFilter) {
     const query: Record<string, unknown> = {
       organizationId: new Types.ObjectId(organizationId),
     };
 
-    if (filters.insuranceProductId) {
-      query.insuranceProductId = new Types.ObjectId(filters.insuranceProductId);
+    if (filters.productId) {
+      query.productId = new Types.ObjectId(filters.productId);
     }
 
     if (filters.status) {
       query.status = filters.status;
+    }
+
+    if (filters.search) {
+      const escapedSearch = filters.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+      query.name = {
+        $regex: escapedSearch,
+        $options: 'i',
+      };
     }
 
     const pagination = buildPagination({
@@ -66,7 +62,7 @@ export class FormDefinitionService {
       sortDirection: filters.sortDirection,
     });
 
-    const [forms, total] = await Promise.all([
+    const [formDefinitions, total] = await Promise.all([
       FormDefinitionModel.find(query)
         .sort(pagination.sort)
         .skip(pagination.skip)
@@ -76,32 +72,35 @@ export class FormDefinitionService {
     ]);
 
     return {
-      forms: forms as TFormDefinitionDocument[],
+      formDefinitions,
       pagination: buildPaginationResponse(filters.page, filters.limit, total),
     };
   }
 
-  async getForm(organizationId: string, formId: string): Promise<TFormDefinitionDocument> {
-    const form = await FormDefinitionModel.findOne({
-      _id: new Types.ObjectId(formId),
+  async getFormDefinition(
+    organizationId: string,
+    formDefinitionId: string,
+  ): Promise<FormDefinitionDocument> {
+    const formDefinition = await FormDefinitionModel.findOne({
+      _id: new Types.ObjectId(formDefinitionId),
       organizationId: new Types.ObjectId(organizationId),
     }).lean();
 
-    if (!form) {
+    if (!formDefinition) {
       throw new NotFoundError('Form definition not found');
     }
 
-    return form as TFormDefinitionDocument;
+    return formDefinition as FormDefinitionDocument;
   }
 
-  async updateDraftForm(
+  async updateDraftFormDefinition(
     organizationId: string,
-    formId: string,
+    formDefinitionId: string,
     input: TUpdateFormDefinitionInput,
-  ): Promise<TFormDefinitionDocument> {
-    const form = await FormDefinitionModel.findOneAndUpdate(
+  ): Promise<FormDefinitionDocument> {
+    const formDefinition = await FormDefinitionModel.findOneAndUpdate(
       {
-        _id: new Types.ObjectId(formId),
+        _id: new Types.ObjectId(formDefinitionId),
         organizationId: new Types.ObjectId(organizationId),
         status: 'DRAFT',
       },
@@ -114,31 +113,31 @@ export class FormDefinitionService {
       },
     ).lean();
 
-    if (!form) {
+    if (!formDefinition) {
       throw new NotFoundError('Draft form definition not found');
     }
 
-    return form as TFormDefinitionDocument;
+    return formDefinition as FormDefinitionDocument;
   }
 
-  async publishForm(
+  async publishFormDefinition(
     organizationId: string,
     userId: string,
-    formId: string,
-  ): Promise<TFormDefinitionDocument> {
-    const form = await FormDefinitionModel.findOne({
-      _id: new Types.ObjectId(formId),
+    formDefinitionId: string,
+  ): Promise<FormDefinitionDocument> {
+    const formDefinition = await FormDefinitionModel.findOne({
+      _id: new Types.ObjectId(formDefinitionId),
       organizationId: new Types.ObjectId(organizationId),
       status: 'DRAFT',
     });
 
-    if (!form) {
+    if (!formDefinition) {
       throw new NotFoundError('Draft form definition not found');
     }
 
-    const latestPublished = await FormDefinitionModel.findOne({
+    const latestPublishedForm = await FormDefinitionModel.findOne({
       organizationId: new Types.ObjectId(organizationId),
-      insuranceProductId: form.insuranceProductId,
+      productId: formDefinition.productId,
       status: 'PUBLISHED',
     })
       .sort({
@@ -146,12 +145,12 @@ export class FormDefinitionService {
       })
       .lean();
 
-    const nextVersion = (latestPublished?.version ?? 0) + 1;
+    const nextVersion = (latestPublishedForm?.version ?? 0) + 1;
 
     await FormDefinitionModel.updateMany(
       {
         organizationId: new Types.ObjectId(organizationId),
-        insuranceProductId: form.insuranceProductId,
+        productId: formDefinition.productId,
         status: 'PUBLISHED',
       },
       {
@@ -161,20 +160,20 @@ export class FormDefinitionService {
       },
     );
 
-    form.version = nextVersion;
-    form.status = 'PUBLISHED';
-    form.publishedAt = new Date();
-    form.publishedBy = new Types.ObjectId(userId);
+    formDefinition.version = nextVersion;
+    formDefinition.status = 'PUBLISHED';
+    formDefinition.publishedAt = new Date();
+    formDefinition.publishedBy = new Types.ObjectId(userId);
 
-    await form.save();
+    await formDefinition.save();
 
-    return form;
+    return formDefinition;
   }
 
-  async archiveForm(organizationId: string, formId: string): Promise<void> {
+  async archiveFormDefinition(organizationId: string, formDefinitionId: string): Promise<void> {
     const result = await FormDefinitionModel.updateOne(
       {
-        _id: new Types.ObjectId(formId),
+        _id: new Types.ObjectId(formDefinitionId),
         organizationId: new Types.ObjectId(organizationId),
         status: 'PUBLISHED',
       },
@@ -190,13 +189,13 @@ export class FormDefinitionService {
     }
   }
 
-  async getPublishedFormByProduct(
+  async getPublishedFormDefinition(
     organizationId: string,
-    insuranceProductId: string,
-  ): Promise<TFormDefinitionDocument> {
-    const form = await FormDefinitionModel.findOne({
+    productId: string,
+  ): Promise<FormDefinitionDocument> {
+    const formDefinition = await FormDefinitionModel.findOne({
       organizationId: new Types.ObjectId(organizationId),
-      insuranceProductId: new Types.ObjectId(insuranceProductId),
+      productId: new Types.ObjectId(productId),
       status: 'PUBLISHED',
     })
       .sort({
@@ -204,10 +203,10 @@ export class FormDefinitionService {
       })
       .lean();
 
-    if (!form) {
-      throw new NotFoundError('No published form definition found for this insurance product');
+    if (!formDefinition) {
+      throw new NotFoundError('No published form definition found for this product');
     }
 
-    return form as TFormDefinitionDocument;
+    return formDefinition as FormDefinitionDocument;
   }
 }

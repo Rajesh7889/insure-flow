@@ -106,6 +106,15 @@ const WorkflowDefinitionSchema = new Schema<WorkflowDefinitionDocument>(
     },
     publishedAt: Date,
     archivedAt: Date,
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'createdBy is required'],
+    },
+    publishedBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+    },
   },
   {
     timestamps: true,
