@@ -1,6 +1,6 @@
 import express from 'express';
 import { connectDatabase } from '@org/database';
-import { authRouter, errorHandler } from '@org/services';
+import { authRouter, errorHandler, insuranceProductRouter } from '@org/services';
 const app = express();
 
 app.use(express.json());
@@ -10,6 +10,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRouter.default);
+app.use('/api/insurance-products', insuranceProductRouter.default);
 
 app.use(errorHandler);
 

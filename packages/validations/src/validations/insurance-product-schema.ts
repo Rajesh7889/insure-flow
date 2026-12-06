@@ -25,10 +25,18 @@ export const createInsuranceProductSchema = z.object({
 
 export const updateInsuranceProductSchema = createInsuranceProductSchema.partial();
 
+export const insuranceProductParamsSchema = z.object({
+  id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid product ID'),
+});
+
 export const insuranceProductFilterSchema = z.object({
   search: z.string().trim().max(100).optional(),
   type: z.enum(INSURANCE_TYPES).optional(),
   isActive: z.enum(['true', 'false']).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+  sortBy: z.enum(['name', 'createdAt', 'updatedAt']).default('createdAt'),
+  sortDirection: z.enum(['asc', 'desc']).default('desc'),
 });
 
 export type TCreateInsuranceProductInput = z.infer<typeof createInsuranceProductSchema>;
