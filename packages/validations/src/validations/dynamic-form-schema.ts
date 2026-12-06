@@ -57,16 +57,16 @@ export const calculatedFieldSchema = z.object({
   dependsOnFieldIds: z.array(z.string().trim().min(1).max(50)).min(1),
 });
 
-export const createFormDefinitionSchema = z.object({
-  productId: objectIdStringSchema,
-  name: z.string().trim().min(2).max(120),
-  description: z.string().trim().max(1000).optional(),
-  fields: z.array(formFieldSchema).min(1, 'At least one field is required'),
-  calculatedFields: z.array(calculatedFieldSchema).default([]),
-});
+// export const createFormDefinitionSchema = z.object({
+//   productId: objectIdStringSchema,
+//   name: z.string().trim().min(2).max(120),
+//   description: z.string().trim().max(1000).optional(),
+//   fields: z.array(formFieldSchema).min(1, 'At least one field is required'),
+//   calculatedFields: z.array(calculatedFieldSchema).default([]),
+// });
 
 export const publishFormVersionSchema = z.object({
   formDefinitionId: objectIdStringSchema,
 });
 
-export type TCreateFormDefinitionInput = z.infer<typeof createFormDefinitionSchema>;
+// export type TCreateFormDefinitionInput = z.infer<typeof createFormDefinitionSchema>;

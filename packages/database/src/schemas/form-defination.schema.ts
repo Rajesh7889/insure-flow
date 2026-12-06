@@ -1,59 +1,108 @@
-import { Schema, model, Document } from 'mongoose';
-import type { TFormDefinition, TFormFieldType, TFormVersionStatus } from '@org/validations';
+import { Schema, model, type Document, type Types } from 'mongoose';
+import type {
+  TFormCalculatedField,
+  TFormDefinition,
+  TFormDefinitionBase,
+  TFormOption,
+  TFormValidationRule,
+  TFormVisibilityRule,
+} from '@org/validations';
+import type { TFormField } from '@org/validations';
 
-export interface FormDefinitionDocument extends Document, Omit<TFormDefinition, '_id'> {}
+export type TFormDefinitionDocument = Document &
+  Omit<
+    TFormDefinitionBase,
+    'organizationId' | 'insuranceProductId' | 'publishedBy' | 'createdBy'
+  > & {
+    organizationId: Types.ObjectId;
+    insuranceProductId: Types.ObjectId;
+    publishedBy?: Types.ObjectId;
+    createdBy: Types.ObjectId;
+  };
 
-const FormOptionSchema = new Schema(
+const formFieldOptionSchema = new Schema<TFormOption>(
   {
-    label: {
+    label: { type: String, required: true, trim: true },
+    value: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
+
+const formValidationRuleSchema = new Schema<TFormValidationRule>(
+  {
+    type: {
       type: String,
-      required: [true, 'option label is required'],
+      enum: ['REQUIRED', 'MIN', 'MAX', 'MIN_LENGTH', 'MAX_LENGTH', 'PATTERN'],
+      required: true,
     },
     value: {
+      type: Schema.Types.Mixed,
+    },
+    message: {
       type: String,
-      required: [true, 'option value is required'],
+      trim: true,
     },
   },
-  { _id: false },
-);
-
-const FormValidationSchema = new Schema(
   {
-    minLength: Number,
-    maxLength: Number,
-    min: Number,
-    max: Number,
-    pattern: String,
-    message: String,
+    _id: false,
   },
-  { _id: false },
 );
 
-const FormVisibilityRuleSchema = new Schema(
+const formVisibilityRuleSchema = new Schema<TFormVisibilityRule>(
   {
     fieldId: {
       type: String,
-      required: [true, 'visibility fieldId is required'],
+      required: true,
+      trim: true,
     },
     operator: {
       type: String,
-      enum: ['EQUALS', 'NOT_EQUALS', 'GREATER_THAN', 'LESS_THAN', 'IN', 'IS_EMPTY', 'IS_NOT_EMPTY'],
-      required: [true, 'visibility operator is required'],
+      enum: ['EQUALS', 'NOT_EQUALS', 'IN', 'NOT_IN'],
+      required: true,
     },
-    value: Schema.Types.Mixed,
+    value: {
+      type: Schema.Types.Mixed,
+      required: true,
+    },
   },
-  { _id: false },
+  {
+    _id: false,
+  },
 );
 
-const FormFieldSchema = new Schema(
+const formCalculatedFieldSchema = new Schema<TFormCalculatedField>(
+  {
+    fieldId: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    formula: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    dependencies: {
+      type: [String],
+      required: true,
+    },
+  },
+  {
+    _id: false,
+  },
+);
+
+const formFieldSchema = new Schema<TFormField>(
   {
     id: {
       type: String,
-      required: [true, 'field id is required'],
+      required: true,
+      trim: true,
     },
     label: {
       type: String,
-      required: [true, 'field label is required'],
+      required: true,
+      trim: true,
     },
     type: {
       type: String,
@@ -66,105 +115,141 @@ const FormFieldSchema = new Schema(
         'RADIO',
         'FILE_UPLOAD',
         'REPEATABLE_GROUP',
-      ] as TFormFieldType[],
-      required: [true, 'field type is required'],
+      ],
+      required: true,
     },
     required: {
       type: Boolean,
       default: false,
     },
-    placeholder: String,
-    helpText: String,
+    placeholder: {
+      type: String,
+      trim: true,
+    },
+    helpText: {
+      type: String,
+      trim: true,
+    },
     options: {
-      type: [FormOptionSchema],
+      type: [formFieldOptionSchema],
       default: [],
     },
-    validation: FormValidationSchema,
-    visibleWhen: {
-      type: [FormVisibilityRuleSchema],
+    validations: {
+      type: [formValidationRuleSchema],
       default: [],
     },
-    fields: {
+    visibilityRules: {
+      type: [formVisibilityRuleSchema],
+      default: [],
+    },
+    calculatedField: {
+      type: formCalculatedFieldSchema,
+    },
+    repeatable: {
+      type: Boolean,
+      default: false,
+    },
+    maxRepeats: {
+      type: Number,
+      min: 1,
+      max: 50,
+    },
+    childFields: {
       type: [Schema.Types.Mixed],
       default: [],
     },
   },
-  { _id: false },
+  {
+    _id: false,
+  },
 );
 
-const CalculatedFieldSchema = new Schema(
+const formDefinitionSchema = new Schema<TFormDefinition>(
   {
-    id: {
-      type: String,
-      required: [true, 'calculated field id is required'],
+    fields: {
+      type: [formFieldSchema],
+      required: true,
     },
-    label: {
-      type: String,
-      required: [true, 'calculated field label is required'],
-    },
-    expression: {
-      type: Schema.Types.Mixed,
-      required: [true, 'calculated field expression is required'],
-    },
-    dependsOnFieldIds: {
-      type: [String],
-      required: [true, 'calculated field dependencies are required'],
+    conditionalLogic: {
+      type: [Schema.Types.Mixed],
+      default: [],
     },
   },
-  { _id: false },
+  {
+    _id: false,
+  },
 );
 
-const FormDefinitionSchema = new Schema<FormDefinitionDocument>(
+const formDefinitionDocumentSchema = new Schema<TFormDefinitionDocument>(
   {
     organizationId: {
       type: Schema.Types.ObjectId,
       ref: 'Organization',
-      required: [true, 'organizationId is required'],
+      required: true,
       index: true,
     },
-    productId: {
+    insuranceProductId: {
       type: Schema.Types.ObjectId,
       ref: 'InsuranceProduct',
-      required: [true, 'productId is required'],
+      required: true,
       index: true,
     },
     name: {
       type: String,
-      required: [true, 'name is required'],
+      required: true,
       trim: true,
+      maxlength: 120,
     },
-    description: String,
+    description: {
+      type: String,
+      trim: true,
+      maxlength: 2000,
+    },
     version: {
       type: Number,
-      required: [true, 'version is required'],
+      required: true,
       default: 1,
     },
     status: {
       type: String,
-      enum: ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as TFormVersionStatus[],
+      enum: ['DRAFT', 'PUBLISHED', 'ARCHIVED'],
       default: 'DRAFT',
       index: true,
     },
-    fields: {
-      type: [FormFieldSchema],
-      required: [true, 'form fields are required'],
+    definition: {
+      type: formDefinitionSchema,
+      required: true,
     },
-    calculatedFields: {
-      type: [CalculatedFieldSchema],
-      default: [],
+    publishedAt: {
+      type: Date,
     },
-    publishedAt: Date,
-    archivedAt: Date,
+    publishedBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
   },
   {
     timestamps: true,
-    versionKey: false,
   },
 );
 
-FormDefinitionSchema.index({ organizationId: 1, productId: 1, version: 1 }, { unique: true });
+formDefinitionDocumentSchema.index(
+  {
+    organizationId: 1,
+    insuranceProductId: 1,
+    version: 1,
+  },
+  {
+    unique: true,
+  },
+);
 
-export const FormDefinitionModel = model<FormDefinitionDocument>(
+export const FormDefinitionModel = model<TFormDefinitionDocument>(
   'FormDefinition',
-  FormDefinitionSchema,
+  formDefinitionDocumentSchema,
 );
