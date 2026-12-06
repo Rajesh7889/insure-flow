@@ -6,29 +6,61 @@
   "private": true,
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^16.4.0",
     "@nx/eslint": "24.1.0",
     "@nx/eslint-plugin": "24.1.0",
-    "@nx/js": "24.1.0",
+    "@nx/express": "^24.1.0",
+    "@nx/jest": "24.1.0",
+    "@nx/js": "^24.1.0",
+    "@nx/next": "^24.1.0",
+    "@nx/node": "24.1.0",
     "@nx/vite": "24.1.0",
     "@nx/vitest": "24.1.0",
     "@nx/web": "24.1.0",
+    "@nx/webpack": "24.1.0",
+    "@pmmmwh/react-refresh-webpack-plugin": "^0.5.7",
+    "@svgr/webpack": "^8.0.1",
+    "@swc-node/register": "~1.11.1",
+    "@swc/cli": "~0.8.1",
+    "@swc/core": "~1.15.5",
+    "@swc/helpers": "~0.5.18",
+    "@swc/jest": "~0.2.38",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/react": "16.3.0",
+    "@types/express": "^5.0.0",
+    "@types/jest": "~30.0.0",
     "@types/node": "24.13.3",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
     "@vitest/coverage-v8": "^5.1.0",
     "@vitest/ui": "^5.1.0",
     "eslint": "~10.6.0",
+    "eslint-config-next": "^16.4.0",
+    "jest": "~30.3.0",
+    "jest-environment-node": "~30.3.0",
+    "jest-util": "~30.3.0",
     "jiti": "2.4.2",
+    "jsdom": "^27.1.0",
     "jsonc-eslint-parser": "^2.1.0",
     "nx": "24.1.0",
     "prettier": "^3.8.1",
+    "react-refresh": "^0.10.0",
+    "ts-jest": "^29.4.7",
+    "ts-node": "10.9.1",
     "tslib": "^2.3.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.63.0",
     "verdaccio": "6.10.7",
     "vite": "^8.1.4",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "webpack": "~5.110.0",
+    "webpack-cli": "^7.0.0",
+    "webpack-dev-server": "^5.2.1"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "nx": {
     "includedScripts": [],
@@ -43,5 +75,12 @@
       }
     }
   },
-  "packageManager": "npm@10.9.7"
+  "packageManager": "npm@10.9.7",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "express": "^5.1.0",
+    "next": "~16.4.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
 }

@@ -51,3 +51,7 @@ vitest.config.*.timestamp*
 .nx/self-healing
 .nx/migrate-runs
 .vitest
+
+# Next.js
+.next
+out
