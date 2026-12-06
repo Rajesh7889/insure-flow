@@ -6,6 +6,11 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "nx": {
+    "tags": [
+      "scope:database"
+    ]
+  },
   "exports": {
     "./package.json": "./package.json",
     ".": {
@@ -16,6 +21,8 @@
     }
   },
   "dependencies": {
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "mongoose": "^9.13.2",
+    "@org/validations": "workspace:*"
   }
 }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FORM_FIELD_TYPES,  } from '../constants/index.js';
+import { FORM_FIELD_TYPES } from '../constants/index.js';
 import { objectIdStringSchema } from './common-schema.js';
 
 const baseFieldSchema = z.object({
@@ -69,6 +69,4 @@ export const publishFormVersionSchema = z.object({
   formDefinitionId: objectIdStringSchema,
 });
 
-export type TCreateFormDefinitionInput = z.infer<
-  typeof createFormDefinitionSchema
->;
+export type TCreateFormDefinitionInput = z.infer<typeof createFormDefinitionSchema>;

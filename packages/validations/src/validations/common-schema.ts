@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-export const objectIdStringSchema = z
-  .string()
-  .regex(/^[0-9a-fA-F]{24}$/, 'Invalid ID');
+export const objectIdStringSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ID');
 
 export const mongoIdSchema = objectIdStringSchema;
 
@@ -18,13 +16,7 @@ export const dateRangeSchema = z
     fromDate: z.coerce.date().optional(),
     toDate: z.coerce.date().optional(),
   })
-  .refine(
-    (data) =>
-      !data.fromDate ||
-      !data.toDate ||
-      data.fromDate <= data.toDate,
-    {
-      message: 'fromDate must be before or equal to toDate',
-      path: ['fromDate'],
-    },
-  );
+  .refine((data) => !data.fromDate || !data.toDate || data.fromDate <= data.toDate, {
+    message: 'fromDate must be before or equal to toDate',
+    path: ['fromDate'],
+  });

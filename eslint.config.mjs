@@ -22,20 +22,30 @@ export default [
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             {
+              sourceTag: 'scope:backend',
+              onlyDependOnLibsWithTags: [
+                'scope:shared',
+                'scope:database',
+                'scope:validations',
+                'scope:services',
+                'scope:backend',
+              ],
+            },
+            {
               sourceTag: 'scope:shared',
               onlyDependOnLibsWithTags: ['scope:shared'],
             },
             {
-              sourceTag: 'scope:async',
-              onlyDependOnLibsWithTags: ['scope:shared', 'scope:async'],
+              sourceTag: 'scope:database',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:database'],
             },
             {
-              sourceTag: 'scope:colors',
-              onlyDependOnLibsWithTags: ['scope:shared', 'scope:colors'],
+              sourceTag: 'scope:validations',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:validations'],
             },
             {
-              sourceTag: 'scope:strings',
-              onlyDependOnLibsWithTags: ['scope:shared', 'scope:strings'],
+              sourceTag: 'scope:services',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:services'],
             },
           ],
         },
@@ -43,15 +53,7 @@ export default [
     },
   },
   {
-    files: [
-      '**/*.ts',
-      '**/*.cts',
-      '**/*.mts',
-      '**/*.js',
-      '**/*.cjs',
-      '**/*.mjs',
-    ],
-    // Override or add rules here
+    files: ['**/*.ts', '**/*.cts', '**/*.mts', '**/*.js', '**/*.cjs', '**/*.mjs'],
     rules: {},
   },
 ];

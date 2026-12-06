@@ -1,23 +1,11 @@
 import { z } from 'zod';
 import { USER_ROLES } from '../constants/index.js';
 export const registerSchema = z.object({
-  organizationName: z
-    .string()
-    .trim()
-    .min(2, 'Organization name is required')
-    .max(100),
+  organizationName: z.string().trim().min(2, 'Organization name is required').max(100),
 
-  name: z
-    .string()
-    .trim()
-    .min(2, 'Name is required')
-    .max(100),
+  name: z.string().trim().min(2, 'Name is required').max(100),
 
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email('Invalid email address'),
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
 
   password: z
     .string()

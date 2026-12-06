@@ -3,6 +3,10 @@
   "version": "0.0.1",
   "private": true,
   "nx": {
+    "tags": [
+      "scope:backend",
+      "type:app"
+    ],
     "targets": {
       "prune-lockfile": {
         "dependsOn": [
@@ -64,6 +68,7 @@
     }
   },
   "dependencies": {
+    "@org/database": "*",
     "express": "^5.1.0"
   }
 }

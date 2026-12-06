@@ -12,9 +12,7 @@ export const createOrganizationSchema = z.object({
   status: z.enum(['ACTIVE', 'INACTIVE']).default('ACTIVE'),
 });
 
-export const updateOrganizationSchema = createOrganizationSchema
-  .partial()
-  .omit({ slug: true });
+export const updateOrganizationSchema = createOrganizationSchema.partial().omit({ slug: true });
 
 export type TCreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
 export type TUpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;

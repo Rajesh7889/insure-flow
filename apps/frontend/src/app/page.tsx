@@ -39,7 +39,7 @@ export default function Index() {
 
   return (
     <div className={styles.page}>
-  <Button onClick={handleClick} isLoading={isLoading} />
+      <Button onClick={handleClick} isLoading={isLoading} />
 
       {message && <p>API response: {message}</p>}
       {error && <p style={{ color: 'red' }}>{error}</p>}

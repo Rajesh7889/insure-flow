@@ -9,6 +9,7 @@ const nextConfig = {
         destination: 'http://localhost:3333/api/:path*',
       },
     ];
-  },};
+  },
+};
 
 module.exports = nextConfig;

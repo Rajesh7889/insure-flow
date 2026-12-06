@@ -36,6 +36,4 @@ export const createWorkflowDefinitionSchema = z.object({
   stages: z.array(workflowStageSchema).min(1),
 });
 
-export type TCreateWorkflowDefinitionInput = z.infer<
-  typeof createWorkflowDefinitionSchema
->;
+export type TCreateWorkflowDefinitionInput = z.infer<typeof createWorkflowDefinitionSchema>;

@@ -9,20 +9,8 @@ const coverageLimitSchema = z.object({
 
 const eligibilityRuleSchema = z.object({
   field: z.string().trim().min(1).max(100),
-  operator: z.enum([
-    'EQUALS',
-    'NOT_EQUALS',
-    'GREATER_THAN',
-    'LESS_THAN',
-    'IN',
-    'NOT_IN',
-  ]),
-  value: z.union([
-    z.string(),
-    z.number(),
-    z.boolean(),
-    z.array(z.union([z.string(), z.number()])),
-  ]),
+  operator: z.enum(['EQUALS', 'NOT_EQUALS', 'GREATER_THAN', 'LESS_THAN', 'IN', 'NOT_IN']),
+  value: z.union([z.string(), z.number(), z.boolean(), z.array(z.union([z.string(), z.number()]))]),
 });
 
 export const createInsuranceProductSchema = z.object({
@@ -31,16 +19,11 @@ export const createInsuranceProductSchema = z.object({
   description: z.string().trim().max(2000).optional(),
   eligibilityRules: z.array(eligibilityRuleSchema).default([]),
   coverageLimits: z.array(coverageLimitSchema).default([]),
-  requiredDocumentTypes: z
-    .array(
-      z.string().trim().min(1).max(100),
-    )
-    .default([]),
+  requiredDocumentTypes: z.array(z.string().trim().min(1).max(100)).default([]),
   isActive: z.boolean().default(true),
 });
 
-export const updateInsuranceProductSchema =
-  createInsuranceProductSchema.partial();
+export const updateInsuranceProductSchema = createInsuranceProductSchema.partial();
 
 export const insuranceProductFilterSchema = z.object({
   search: z.string().trim().max(100).optional(),
@@ -48,14 +31,8 @@ export const insuranceProductFilterSchema = z.object({
   isActive: z.enum(['true', 'false']).optional(),
 });
 
-export type TCreateInsuranceProductInput = z.infer<
-  typeof createInsuranceProductSchema
->;
+export type TCreateInsuranceProductInput = z.infer<typeof createInsuranceProductSchema>;
 
-export type TUpdateInsuranceProductInput = z.infer<
-  typeof updateInsuranceProductSchema
->;
+export type TUpdateInsuranceProductInput = z.infer<typeof updateInsuranceProductSchema>;
 
-export type TInsuranceProductFilter = z.infer<
-  typeof insuranceProductFilterSchema
->;
+export type TInsuranceProductFilter = z.infer<typeof insuranceProductFilterSchema>;
