@@ -23,7 +23,6 @@ export async function listForms(req: Request, res: Response): Promise<void> {
     req.user!.organizationId,
     req.query as unknown as TFormDefinitionFilter,
   );
-
   res.status(200).json({
     success: true,
     message: 'Form definitions fetched successfully',
@@ -33,7 +32,10 @@ export async function listForms(req: Request, res: Response): Promise<void> {
 }
 
 export async function getForm(req: Request, res: Response): Promise<void> {
-  const form = await formDefinitionService.getForm(req.user!.organizationId, String(req.params.id));
+  const form = await formDefinitionService.getForm(
+    req.user!.organizationId,
+    req.params.id as string,
+  );
 
   res.status(200).json({
     success: true,
@@ -45,7 +47,7 @@ export async function getForm(req: Request, res: Response): Promise<void> {
 export async function updateDraftForm(req: Request, res: Response): Promise<void> {
   const form = await formDefinitionService.updateDraftForm(
     req.user!.organizationId,
-    String(req.params.id),
+    req.params.id as string,
     req.body,
   );
 
@@ -76,5 +78,18 @@ export async function archiveForm(req: Request, res: Response): Promise<void> {
   res.status(200).json({
     success: true,
     message: 'Form definition archived successfully',
+  });
+}
+
+export async function getPublishedFormByProduct(req: Request, res: Response): Promise<void> {
+  const form = await formDefinitionService.getPublishedFormByProduct(
+    req.user!.organizationId,
+    String(req.params.insuranceProductId),
+  );
+
+  res.status(200).json({
+    success: true,
+    message: 'Published form definition fetched successfully',
+    data: form,
   });
 }

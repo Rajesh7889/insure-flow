@@ -6,8 +6,8 @@ import type {
   TFormOption,
   TFormValidationRule,
   TFormVisibilityRule,
+  TFormField,
 } from '@org/validations';
-import type { TFormField } from '@org/validations';
 
 export type TFormDefinitionDocument = Document &
   Omit<
@@ -22,10 +22,20 @@ export type TFormDefinitionDocument = Document &
 
 const formFieldOptionSchema = new Schema<TFormOption>(
   {
-    label: { type: String, required: true, trim: true },
-    value: { type: String, required: true, trim: true },
+    label: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    value: {
+      type: String,
+      required: true,
+      trim: true,
+    },
   },
-  { _id: false },
+  {
+    _id: false,
+  },
 );
 
 const formValidationRuleSchema = new Schema<TFormValidationRule>(
@@ -57,7 +67,7 @@ const formVisibilityRuleSchema = new Schema<TFormVisibilityRule>(
     },
     operator: {
       type: String,
-      enum: ['EQUALS', 'NOT_EQUALS', 'IN', 'NOT_IN'],
+      enum: ['EQUALS', 'NOT_EQUALS', 'GREATER_THAN', 'LESS_THAN', 'IN', 'NOT_IN'],
       required: true,
     },
     value: {

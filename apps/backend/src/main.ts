@@ -16,7 +16,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRouter.default);
 app.use('/api/insurance-products', insuranceProductRouter.default);
-app.use('/api/form-definitions', formDefinitionRouter.formDefinitionRouter);
+app.use('/api/form-definitions', formDefinitionRouter.default);
 
 app.use(errorHandler);
 

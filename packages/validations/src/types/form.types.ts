@@ -55,14 +55,14 @@ export type TFormField = {
   childFields?: TFormField[];
 };
 
-export type TFormDefinition = {
-  fields: TFormField[];
-  conditionalLogic?: TFormConditionalLogic[];
-};
-
 export type TFormConditionalLogic = {
   fieldId: string;
   visibilityRules: TFormVisibilityRule[];
+};
+
+export type TFormDefinition = {
+  fields: TFormField[];
+  conditionalLogic?: TFormConditionalLogic[];
 };
 
 export type TFormDefinitionBase = {
@@ -80,18 +80,11 @@ export type TFormDefinitionBase = {
   updatedAt: Date;
 };
 
-export type TCreateFormDefinition = Omit<
-  TFormDefinitionBase,
-  | 'organizationId'
-  | 'version'
-  | 'status'
-  | 'publishedAt'
-  | 'publishedBy'
-  | 'createdBy'
-  | 'createdAt'
-  | 'updatedAt'
-> & {
+export type TCreateFormDefinition = {
   insuranceProductId: string;
+  name: string;
+  description?: string;
+  definition: TFormDefinition;
 };
 
 export type TUpdateFormDefinition = Partial<
