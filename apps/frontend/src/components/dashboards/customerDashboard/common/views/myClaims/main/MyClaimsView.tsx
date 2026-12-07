@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import apiClient from '@/lib/api-client';
-import { ClaimStatusBadge } from '../common';
+import { ClaimStatusBadge } from '../../myClaims/common/ClaimStatusBadge';
 
 type TClaim = {
   _id: string;
@@ -15,33 +15,42 @@ type TClaim = {
 
 export function MyClaimsView() {
   const router = useRouter();
+
   const [claims, setClaims] = useState<TClaim[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadClaims = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiClient.get('/claims', {
-        params: {
-          page: 1,
-          limit: 50,
-        },
-      });
-
-      setClaims(response.data.data.items ?? []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load claims');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    // loadClaims();
-  }, [loadClaims]);
+    let ignore = false;
+
+    async function loadClaims() {
+      try {
+        const response = await apiClient.get('/claims', {
+          params: {
+            page: 1,
+            limit: 50,
+          },
+        });
+
+        if (!ignore) {
+          setClaims(response.data.data.items ?? []);
+          setIsLoading(false);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err instanceof Error ? err.message : 'Unable to load claims');
+
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadClaims();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   return (
     <div className="space-y-4">
@@ -51,10 +60,10 @@ export function MyClaimsView() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-base-300">
+      <div className="overflow-x-auto rounded-xl border border-(--secondary)">
         <table className="table">
           <thead>
-            <tr>
+            <tr className="bg-(--primary) text-(--primary)">
               <th>Claim</th>
               <th>Title</th>
               <th>Requested Amount</th>
@@ -74,7 +83,7 @@ export function MyClaimsView() {
 
             {!isLoading && claims.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center text-base-content/60">
+                <td colSpan={5} className="text-center text-(--tertiary)">
                   No claims found.
                 </td>
               </tr>
@@ -90,8 +99,7 @@ export function MyClaimsView() {
                   <td>{claim.requestedAmount ?? 0}</td>
 
                   <td>
-                    {' '}
-                    <ClaimStatusBadge status={claim.status} />{' '}
+                    <ClaimStatusBadge status={claim.status} />
                   </td>
 
                   <td>

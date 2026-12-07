@@ -21,28 +21,54 @@ type TClaimDetailViewProps = {
 export function ClaimDetailView({ claimId }: TClaimDetailViewProps) {
   const [claim, setClaim] = useState<TClaim | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadClaim = useCallback(async () => {
-    setIsLoading(true);
-
     try {
       const response = await apiClient.get(`/claims/${claimId}`);
 
       setClaim(response.data.data);
+      setError(null);
+      setIsLoading(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load claim');
-    } finally {
+
       setIsLoading(false);
     }
   }, [claimId]);
 
   useEffect(() => {
-    // loadClaim();
-  }, [loadClaim]);
+    let ignore = false;
+
+    async function loadClaimData() {
+      try {
+        const response = await apiClient.get(`/claims/${claimId}`);
+
+        if (!ignore) {
+          setClaim(response.data.data);
+          setError(null);
+          setIsLoading(false);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err instanceof Error ? err.message : 'Unable to load claim');
+
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadClaimData();
+
+    return () => {
+      ignore = true;
+    };
+  }, [claimId]);
 
   async function submitClaim() {
-    setIsLoading(true);
+    setIsSubmitting(true);
+    setError(null);
 
     try {
       await apiClient.patch(`/claims/${claimId}/submit`, {});
@@ -51,7 +77,7 @@ export function ClaimDetailView({ claimId }: TClaimDetailViewProps) {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to submit claim');
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   }
 
@@ -71,32 +97,32 @@ export function ClaimDetailView({ claimId }: TClaimDetailViewProps) {
         </div>
       )}
 
-      <div className="rounded-xl border border-base-300 bg-base-100 p-4">
+      <div className="rounded-xl border border-(--secondary) bg-(--primary) p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">{claim?.title ?? 'Claim'}</h2>
+          <h2 className="text-lg font-bold text-(--primary)">{claim?.title ?? 'Claim'}</h2>
 
           {claim && <ClaimStatusBadge status={claim.status} />}
         </div>
 
-        <p className="text-sm text-base-content/70">{claim?.claimNumber ?? claim?._id}</p>
+        <p className="text-sm text-(--secondary)">{claim?.claimNumber ?? claim?._id}</p>
 
         <div className="mt-4">
-          <p className="text-sm text-base-content/60">Requested Amount</p>
+          <p className="text-sm text-(--tertiary)">Requested Amount</p>
 
-          <p className="font-medium">{claim?.requestedAmount ?? 0}</p>
+          <p className="font-medium text-(--primary)">{claim?.requestedAmount ?? 0}</p>
         </div>
 
         {claim?.description && (
           <div className="mt-4">
-            <p className="text-sm text-base-content/60">Description</p>
+            <p className="text-sm text-(--tertiary)">Description</p>
 
-            <p>{claim.description}</p>
+            <p className="text-(--primary)">{claim.description}</p>
           </div>
         )}
 
         {claim?.status === 'DRAFT' && (
           <div className="mt-4">
-            <Button label="Submit Claim" isLoading={isLoading} onClick={submitClaim} />
+            <Button label="Submit Claim" isLoading={isSubmitting} onClick={submitClaim} />
           </div>
         )}
       </div>
