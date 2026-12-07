@@ -2,21 +2,24 @@
 
 **InsureFlow** is a multi-tenant insurance claims and approval management platform. It enables insurance organizations to manage insurance products, dynamically build claim forms, configure approval workflows, process claims, manage documents, and track operational performance.
 
-The platform is built as an **Nx monorepo** with a Next.js frontend, Express backend, and MongoDB database.
+The platform is built as an **Nx monorepo** with a Next.js frontend, Express backend, MongoDB database, and reusable shared packages.
 
 ---
 
 ## Table of Contents
 
 - [Project Overview](#project-overview)
+- [Why Nx Monorepo](#why-nx-monorepo)
 - [Key Features](#key-features)
 - [Technology Stack](#technology-stack)
+- [Packages Used](#packages-used)
 - [Project Structure](#project-structure)
 - [Prerequisites](#prerequisites)
 - [Environment Variables](#environment-variables)
 - [Quick Start](#quick-start)
 - [Recommended Local Startup](#recommended-local-startup)
 - [Docker Setup](#docker-setup)
+- [Demo Credentials](#demo-credentials)
 - [Application URLs](#application-urls)
 - [User Roles](#user-roles)
 - [Core Modules](#core-modules)
@@ -49,6 +52,31 @@ Administrators can configure:
 - SLA and escalation settings
 
 Customers can submit claims, upload evidence, and track claim progress. Claims officers and reviewers process claims through configurable approval stages.
+
+---
+
+## Why Nx Monorepo
+
+We chose an **Nx monorepo** to support faster and more organized full-stack development.
+
+### Benefits
+
+- **Single repository:** Frontend, backend, shared packages, and configuration live in one repository.
+- **Faster development:** Developers can run, build, test, and lint applications using consistent Nx commands.
+- **Reusable shared packages:** Common services, database models, and validation schemas are reused across the platform.
+- **Consistent tooling:** Nx provides a unified build and development workflow for all applications and packages.
+- **Scalability:** New applications, services, or shared packages can be added without restructuring the repository.
+- **Efficient builds:** Nx caching and dependency-aware task execution reduce repeated build and test work.
+- **Clear ownership:** Applications and shared packages are separated, making the codebase easier to maintain.
+
+### Nx Commands Used
+
+```cmd
+nx serve backend
+nx build frontend
+nx start frontend --port=3000
+nx test backend
+```
 
 ---
 
@@ -245,6 +273,50 @@ Reports include:
 
 ---
 
+## Packages Used
+
+### Root and Nx
+
+| Package      | Purpose                                                      |
+| ------------ | ------------------------------------------------------------ |
+| `nx`         | Monorepo build, development, caching, and task orchestration |
+| `typescript` | Type-safe JavaScript development                             |
+| `tsx`        | TypeScript execution for backend scripts and seeding         |
+| `prettier`   | Code formatting                                              |
+| `eslint`     | Code quality and linting                                     |
+
+### Backend
+
+| Package        | Purpose                                       |
+| -------------- | --------------------------------------------- |
+| `express`      | Backend REST API framework                    |
+| `mongoose`     | MongoDB object modeling and schema validation |
+| `jsonwebtoken` | JWT authentication and authorization          |
+| `bcryptjs`     | Password hashing                              |
+| `cors`         | Cross-origin resource sharing                 |
+| `dotenv`       | Environment variable loading                  |
+| `multer`       | File upload handling                          |
+| `zod`          | Request and data validation                   |
+| `tsx`          | TypeScript execution for seed scripts         |
+
+### Frontend
+
+| Package           | Purpose                               |
+| ----------------- | ------------------------------------- |
+| `next`            | React-based frontend framework        |
+| `react`           | User interface development            |
+| `react-dom`       | React DOM rendering                   |
+| `typescript`      | Type-safe frontend development        |
+| `tailwindcss`     | Utility-first CSS styling             |
+| `axios`           | HTTP API requests                     |
+| `zustand`         | Lightweight frontend state management |
+| `react-hook-form` | Form state and validation             |
+| `zod`             | Frontend validation schemas           |
+
+> Exact versions are defined in the repository’s `package.json` files.
+
+---
+
 ## Project Structure
 
 ```text
@@ -252,9 +324,8 @@ ensureflow/
 ├── apps/
 │   ├── backend/
 │   │   ├── src/
-│   │   │   ├── database/
-│   │   │   │   └── seeders/
-│   │   │   │       └── seed.ts
+│   │   │   ├── config/
+│   │   │   ├── middleware/
 │   │   │   ├── modules/
 │   │   │   │   ├── auth/
 │   │   │   │   ├── claims/
@@ -265,16 +336,51 @@ ensureflow/
 │   │   │   │   ├── products/
 │   │   │   │   ├── reports/
 │   │   │   │   └── workflows/
-│   │   │   └── ...
+│   │   │   ├── routes/
+│   │   │   ├── utils/
+│   │   │   └── server.ts
 │   │   └── package.json
 │   └── frontend/
 │       ├── src/
+│       │   ├── app/
+│       │   ├── components/
+│       │   ├── lib/
+│       │   ├── store/
+│       │   └── types/
 │       └── package.json
+├── packages/
+│   ├── services/
+│   ├── database/
+│   └── validations/
 ├── docker-compose.yml
 ├── start.ps1
 ├── package.json
 └── README.md
 ```
+
+### Package Structure
+
+```text
+Root Nx workspace
+├── apps/
+│   ├── backend/       Express REST API
+│   └── frontend/      Next.js web application
+├── packages/
+│   ├── services/      Reusable business services and domain logic
+│   ├── database/      MongoDB connection, models, schemas, and seeders
+│   └── validations/   Shared validation schemas and rules
+├── docker-compose.yml MongoDB service configuration
+├── start.ps1          One-command local startup script
+└── package.json       Nx workspace configuration
+```
+
+### Shared Packages
+
+| Package                | Purpose                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `packages/services`    | Reusable business logic and service-layer functions shared across backend modules           |
+| `packages/database`    | MongoDB connection configuration, Mongoose models, schemas, indexes, and database seeders   |
+| `packages/validations` | Shared Zod validation schemas, form validation rules, and reusable request validation logic |
 
 ---
 
@@ -517,6 +623,22 @@ You installed esbuild for another platform than the one you're currently using.
 ```
 
 For full containerization, each container must install its own Linux dependencies.
+
+---
+
+## Demo Credentials
+
+Use the following seeded accounts to explore the platform.
+
+| Dashboard          | Email                            | Password      |
+| ------------------ | -------------------------------- | ------------- |
+| Super Admin        | `super.admin@insurance.com`      | `Password123` |
+| Organization Admin | `org.admin.1@insurance.com`      | `Password123` |
+| Claims Officer     | `claims.officer.1@insurance.com` | `Password123` |
+| Reviewer           | `reviewer.1@insurance.com`       | `Password123` |
+| Customer           | `customer.1.1@insurance.com`     | `Password123` |
+
+> These credentials are intended for local development and demonstration only.
 
 ---
 
