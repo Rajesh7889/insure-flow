@@ -12,7 +12,7 @@ import {
   Users,
   Workflow,
 } from 'lucide-react';
-import { TOrganizationAdminView, type TOrganizationAdminDashboardProps } from '../../main';
+import { TOrganizationAdminView, type TOrganizationAdminDashboardProps } from '../types';
 
 const sections = [
   {

@@ -12,7 +12,7 @@ import {
   Users,
   Workflow,
 } from 'lucide-react';
-import { TSuperAdminView, type TSuperAdminDashboardProps } from '../../main';
+import { TSuperAdminView, type TSuperAdminDashboardProps } from '../type';
 
 const sections = [
   {

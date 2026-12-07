@@ -10,7 +10,7 @@ import {
   MessageSquareWarning,
   Workflow,
 } from 'lucide-react';
-import { TClaimsOfficerView, type TClaimsOfficerDashboardProps } from '../../main';
+import { TClaimsOfficerView, type TClaimsOfficerDashboardProps } from '../types';
 
 const sections = [
   {

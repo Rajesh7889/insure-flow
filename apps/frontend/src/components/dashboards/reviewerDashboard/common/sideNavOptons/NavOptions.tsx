@@ -11,7 +11,7 @@ import {
   TrendingUp,
   XCircle,
 } from 'lucide-react';
-import { TReviewerView, type TReviewerDashboardProps } from '../../main';
+import { TReviewerView, type TReviewerDashboardProps } from '../types';
 
 const sections = [
   {

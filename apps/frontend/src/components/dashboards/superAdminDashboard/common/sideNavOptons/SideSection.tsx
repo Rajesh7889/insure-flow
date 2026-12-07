@@ -2,7 +2,7 @@
 
 import { ShieldCheck } from 'lucide-react';
 import { SuperAdminSideNavs } from './NavOptions';
-import type { TSuperAdminDashboardProps } from '../../main';
+import type { TSuperAdminDashboardProps } from '../type';
 
 export function SuperAdminSideSection(props: TSuperAdminDashboardProps) {
   return (

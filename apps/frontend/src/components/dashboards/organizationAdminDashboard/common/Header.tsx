@@ -2,7 +2,7 @@
 
 import { useAuthContext } from '@/contexts';
 import { Button } from '@/components';
-import type { TOrganizationAdminDashboardProps } from '../main';
+import type { TOrganizationAdminDashboardProps } from './types';
 
 const headerContent: Record<string, { title: string; description: string }> = {
   overview: {

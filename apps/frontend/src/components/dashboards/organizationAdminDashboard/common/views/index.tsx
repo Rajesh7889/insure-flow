@@ -6,7 +6,7 @@ import { FormBuilderView } from './formBuilder';
 import { WorkflowsView } from './workflows';
 import { WorkflowBuilderView } from './workflowBuilder';
 import { ClaimsView } from './allClaims';
-import { TOrganizationAdminView, type TOrganizationAdminDashboardProps } from '../../main';
+import { TOrganizationAdminView, type TOrganizationAdminDashboardProps } from '../types';
 
 export function OrganizationAdminDashboardViews(props: TOrganizationAdminDashboardProps) {
   const { view } = props;

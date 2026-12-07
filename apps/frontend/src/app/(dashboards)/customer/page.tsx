@@ -1,10 +1,10 @@
-import { CustomerDashboard, ProtectedRoute, TCustomerView } from '@/components';
+import { CustomerDashboard, ProtectedRoute } from '@/components';
 
 export default async function CustomerPage({
   searchParams,
 }: {
   searchParams: Promise<{
-    view: TCustomerView;
+    view: string;
     operation?: 'create' | 'details';
     id?: string;
   }>;

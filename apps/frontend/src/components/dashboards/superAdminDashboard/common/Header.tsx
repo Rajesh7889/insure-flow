@@ -2,7 +2,7 @@
 
 import { useAuthContext } from '@/contexts';
 import { Button } from '@/components';
-import type { TSuperAdminDashboardProps } from '../main';
+import type { TSuperAdminDashboardProps } from './type';
 
 const headerContent: Record<string, { title: string; description: string }> = {
   overview: {

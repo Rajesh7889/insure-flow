@@ -2,7 +2,7 @@
 
 import { Building2 } from 'lucide-react';
 import { OrganizationAdminSideNavs } from './NavOptions';
-import type { TOrganizationAdminDashboardProps } from '../../main';
+import type { TOrganizationAdminDashboardProps } from '../types';
 
 export function OrganizationAdminSideSection(props: TOrganizationAdminDashboardProps) {
   return (

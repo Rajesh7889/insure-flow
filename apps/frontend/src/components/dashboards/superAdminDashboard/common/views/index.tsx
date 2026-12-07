@@ -3,7 +3,7 @@
 import { OrganizationsView } from './organizations';
 import { UsersView } from './users';
 import { ClaimsView } from './allClaims';
-import { TSuperAdminView, type TSuperAdminDashboardProps } from '../../main';
+import { TSuperAdminView, type TSuperAdminDashboardProps } from '../type';
 
 export function SuperAdminDashboardViews(props: TSuperAdminDashboardProps) {
   const { view } = props;

@@ -2,7 +2,7 @@
 
 import { ShieldCheck } from 'lucide-react';
 import { ReviewerSideNavs } from './NavOptions';
-import type { TReviewerDashboardProps } from '../../main';
+import type { TReviewerDashboardProps } from '../types';
 
 export function ReviewerSideSection(props: TReviewerDashboardProps) {
   return (

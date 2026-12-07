@@ -28,8 +28,6 @@ type TAuthContextValue = {
 
 const AuthContext = createContext<TAuthContextValue | undefined>(undefined);
 
-const TOKEN_KEY = 'insureflow_access_token';
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(authReducer, initialAuthState);
 

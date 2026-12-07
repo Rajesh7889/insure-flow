@@ -1,6 +1,6 @@
 import { ShieldCheck } from 'lucide-react';
 import { SideNavs } from './NavOptions';
-import type { TCustomerDashboardProps } from '../../main';
+import type { TCustomerDashboardProps } from '../types';
 
 export function SideSection(props: TCustomerDashboardProps) {
   return (

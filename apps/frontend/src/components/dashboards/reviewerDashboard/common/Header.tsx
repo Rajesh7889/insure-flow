@@ -2,7 +2,7 @@
 
 import { useAuthContext } from '@/contexts';
 import { Button } from '@/components';
-import type { TReviewerDashboardProps } from '../main';
+import type { TReviewerDashboardProps } from './types';
 
 const headerContent: Record<string, { title: string; description: string }> = {
   overview: {

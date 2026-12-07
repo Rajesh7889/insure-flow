@@ -4,7 +4,7 @@ import { OverviewView } from './myOverview';
 import { MyClaimsView } from './myClaims';
 import { NewClaimView } from './newClaim';
 import { ClaimDetailView } from './claimDetails';
-import { TCustomerView, type TCustomerDashboardProps } from '../../main';
+import { TCustomerView, type TCustomerDashboardProps } from '../types';
 
 export function CustomerDashboardViews(props: TCustomerDashboardProps) {
   const { view, claimId } = props;

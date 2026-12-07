@@ -8,7 +8,7 @@ import {
   User,
   Bell,
 } from 'lucide-react';
-import { TCustomerView, type TCustomerDashboardProps } from '../../main';
+import { TCustomerView, type TCustomerDashboardProps } from '../types';
 
 const sections = [
   {

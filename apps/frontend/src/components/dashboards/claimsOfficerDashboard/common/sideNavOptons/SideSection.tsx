@@ -2,7 +2,7 @@
 
 import { ClipboardList } from 'lucide-react';
 import { OfficerSideNavs } from './NavOptions';
-import type { TClaimsOfficerDashboardProps } from '../../main';
+import type { TClaimsOfficerDashboardProps } from '../types';
 
 export function OfficerSideSection(props: TClaimsOfficerDashboardProps) {
   return (

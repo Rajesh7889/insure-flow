@@ -1,8 +1,8 @@
 'use client';
 
 import { AssignedClaimsView } from './assignedClaims';
-import { ClaimReviewView } from './cliamDetails';
-import { TClaimsOfficerView, type TClaimsOfficerDashboardProps } from '../../main';
+import { ClaimReviewView } from './claimDetails';
+import { TClaimsOfficerView, type TClaimsOfficerDashboardProps } from '../types';
 
 export function OfficerDashboardViews(props: TClaimsOfficerDashboardProps) {
   const { view, claimId } = props;

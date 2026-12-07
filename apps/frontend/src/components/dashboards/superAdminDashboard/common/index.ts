@@ -1,3 +1,4 @@
 export * from './Header';
 export * from './sideNavOptons';
 export * from './views';
+export * from './type';

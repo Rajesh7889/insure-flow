@@ -2,7 +2,7 @@
 
 import { PendingApprovalsView } from './pendingApprovals';
 import { ClaimApprovalView } from './claimDetails';
-import { TReviewerView, type TReviewerDashboardProps } from '@/components/reviewer/common';
+import { TReviewerView, type TReviewerDashboardProps } from '../types';
 
 export function ReviewerDashboardViews(props: TReviewerDashboardProps) {
   const { view, claimId } = props;

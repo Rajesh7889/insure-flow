@@ -21,7 +21,7 @@ export async function listClaims(req: Request, res: Response): Promise<void> {
     req.user!.role,
     req.query as unknown as TClaimFilter,
   );
-
+  console.log(result);
   res.status(200).json({
     success: true,
     message: 'Claims fetched successfully',
