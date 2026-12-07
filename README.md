@@ -1,208 +1,843 @@
-# Nx TypeScript Repository
+# InsureFlow
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+**InsureFlow** is a multi-tenant insurance claims and approval management platform. It enables insurance organizations to manage insurance products, dynamically build claim forms, configure approval workflows, process claims, manage documents, and track operational performance.
 
-✨ A repository showcasing key [Nx](https://nx.dev) features for TypeScript monorepos ✨
+The platform is built as an **Nx monorepo** with a Next.js frontend, Express backend, and MongoDB database.
 
-🚀 If you haven't connected to Nx Cloud yet, [complete your setup here](https://cloud.nx.app/get-started). Get faster builds with remote caching, distributed task execution, and self-healing CI. [See how your workspace can benefit](#nx-cloud).
+---
 
-## 📦 Project Overview
+## Table of Contents
 
-This repository demonstrates a production-ready TypeScript monorepo with:
+- [Project Overview](#project-overview)
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Environment Variables](#environment-variables)
+- [Quick Start](#quick-start)
+- [Recommended Local Startup](#recommended-local-startup)
+- [Docker Setup](#docker-setup)
+- [Application URLs](#application-urls)
+- [User Roles](#user-roles)
+- [Core Modules](#core-modules)
+- [Dynamic Forms and Workflows](#dynamic-forms-and-workflows)
+- [Claim Lifecycle](#claim-lifecycle)
+- [Version Management](#version-management)
+- [Document Management](#document-management)
+- [Audit Logs and Notifications](#audit-logs-and-notifications)
+- [Reporting](#reporting)
+- [Database Seeding](#database-seeding)
+- [API Overview](#api-overview)
+- [Testing](#testing)
+- [Troubleshooting](#troubleshooting)
+- [Git Commit](#git-commit)
 
-- **3 Publishable Packages** - Ready for NPM publishing
+---
 
-  - `@org/strings` - String manipulation utilities
-  - `@org/async` - Async utility functions with retry logic
-  - `@org/colors` - Color conversion and manipulation utilities
+## Project Overview
 
-- **1 Internal Library**
-  - `@org/utils` - Shared utilities (private, not published)
+Insurance companies manage multiple policy types, each with different claim requirements, documents, validation rules, and approval processes. InsureFlow removes the need to hard-code forms or approval flows for every insurance product.
 
-## 🚀 Quick Start
+Administrators can configure:
 
-```bash
-# Clone the repository
-git clone <your-fork-url>
-cd typescript-template
+- Insurance products
+- Claim forms
+- Eligibility rules
+- Required documents
+- Approval workflows
+- Business rules
+- SLA and escalation settings
 
-# Install dependencies
+Customers can submit claims, upload evidence, and track claim progress. Claims officers and reviewers process claims through configurable approval stages.
+
+---
+
+## Key Features
+
+### Authentication and Authorization
+
+- JWT-based authentication
+- Five platform roles:
+  - Super Admin
+  - Organization Admin
+  - Claims Officer
+  - Reviewer
+  - Customer
+- Role-based API authorization
+- Complete organization-level data isolation
+
+### Dashboard
+
+The dashboard provides operational insight through:
+
+- Total claims
+- Pending claims
+- Approved claims
+- Rejected claims
+- Requested claim amount
+- Approved claim amount
+- Average processing time
+- Claims approaching processing deadlines
+
+The dashboard supports filtering by:
+
+- Date range
+- Insurance type
+- Claim status
+
+### Insurance Product Management
+
+Administrators can create and manage products such as:
+
+- Vehicle insurance
+- Property insurance
+- Travel insurance
+
+Each product can define:
+
+- Eligibility rules
+- Coverage limits
+- Required documents
+- Associated claim form
+- Approval workflow
+
+### Dynamic Form Builder
+
+The form builder allows administrators to create claim forms without writing code.
+
+Supported field types:
+
+- Text
+- Number
+- Date
+- Dropdown
+- Checkbox
+- Radio button
+- File upload
+- Repeatable field groups
+
+Forms support:
+
+- Drag-and-drop field arrangement
+- Conditional visibility
+- Required-field validation
+- Custom validation rules
+- Calculated fields
+- Branching based on previous answers
+- Prevention of invalid or circular dependencies
+
+### Form Rendering Engine
+
+Claim forms are stored as JSON schemas and rendered dynamically.
+
+This ensures that:
+
+- Forms are not hard-coded per insurance product
+- Backend validates submitted data using the same schema
+- Existing claims retain the form version used during submission
+- New claims use the latest published form version
+
+### Workflow Builder
+
+Administrators can configure multi-stage approval workflows.
+
+Workflow capabilities include:
+
+- Multiple approval stages
+- Role-based approver assignment
+- Approval conditions
+- Rejection rules
+- Escalation requirements
+- Conditional routing based on:
+  - Claim amount
+  - Insurance type
+  - Submitted claim information
+
+### Claim Management
+
+Customers can:
+
+- Create claim drafts
+- Upload supporting documents
+- Submit claims
+- Track claim status
+- Receive notifications
+
+Claims officers can:
+
+- Review submitted claims
+- Request additional information
+- Forward claims to approval stages
+- Approve or reject claims according to workflow permissions
+
+### Rule Engine
+
+The platform supports configurable business rules without unrestricted code execution.
+
+Examples:
+
+- Require senior approval when a claim exceeds a configured amount
+- Request additional documents when specific conditions are met
+- Route claims to alternate approval stages
+- Apply validation or approval rules based on submitted form data
+
+### Document Management
+
+The platform supports claim evidence and supporting documents.
+
+Features include:
+
+- File upload
+- File validation
+- Authorized document access
+- Reviewer comments
+- Document verification status
+
+### Audit Logs and Notifications
+
+Important actions are recorded in audit logs, including:
+
+- Claim creation
+- Field changes
+- Document uploads
+- Approval decisions
+- Workflow transitions
+- Additional-information requests
+
+Users receive notifications when claims are:
+
+- Assigned
+- Approved
+- Rejected
+- Marked as requiring additional information
+
+### Search and Reporting
+
+The platform provides server-side:
+
+- Pagination
+- Sorting
+- Searching
+- Filtering
+
+Reports include:
+
+- Claim volume
+- Approval rate
+- Processing time
+- Claim amount by insurance product
+
+---
+
+## Technology Stack
+
+| Layer            | Technology                          |
+| ---------------- | ----------------------------------- |
+| Monorepo         | Nx                                  |
+| Frontend         | Next.js, TypeScript                 |
+| Backend          | Node.js, Express, TypeScript        |
+| Database         | MongoDB                             |
+| ODM              | Mongoose                            |
+| Authentication   | JWT                                 |
+| Forms            | JSON schema-based dynamic rendering |
+| Containerization | Docker, Docker Compose              |
+| Testing          | Automated backend tests             |
+
+---
+
+## Project Structure
+
+```text
+ensureflow/
+├── apps/
+│   ├── backend/
+│   │   ├── src/
+│   │   │   ├── database/
+│   │   │   │   └── seeders/
+│   │   │   │       └── seed.ts
+│   │   │   ├── modules/
+│   │   │   │   ├── auth/
+│   │   │   │   ├── claims/
+│   │   │   │   ├── documents/
+│   │   │   │   ├── forms/
+│   │   │   │   ├── notifications/
+│   │   │   │   ├── organizations/
+│   │   │   │   ├── products/
+│   │   │   │   ├── reports/
+│   │   │   │   └── workflows/
+│   │   │   └── ...
+│   │   └── package.json
+│   └── frontend/
+│       ├── src/
+│       └── package.json
+├── docker-compose.yml
+├── start.ps1
+├── package.json
+└── README.md
+```
+
+---
+
+## Prerequisites
+
+Ensure the following are installed:
+
+- Node.js 20 or later
+- npm
+- Docker Desktop
+- Git
+
+Verify installations:
+
+```cmd
+node -v
+npm -v
+docker --version
+git --version
+```
+
+---
+
+## Environment Variables
+
+Create a `.env` file in the project root.
+
+```env
+PORT=3333
+MONGO_URI=mongodb://localhost:27017/insureflow
+MONGODB_URI=mongodb://localhost:27017/insureflow
+DATABASE_URL=mongodb://localhost:27017/insureflow
+JWT_SECRET=insureflow_super_secret
+```
+
+> **Important:**  
+> Use `localhost` when running the backend locally.  
+> Use `mongo` only when the backend itself runs inside Docker.
+
+---
+
+## Quick Start
+
+### 1. Install dependencies
+
+```cmd
 npm install
-
-# Build all packages
-npx nx run-many -t build
-
-# Run tests
-npx nx run-many -t test
-
-# Lint all projects
-npx nx run-many -t lint
-
-# Run everything in parallel
-npx nx run-many -t lint test build --parallel=3
-
-# Visualize the project graph
-npx nx graph
 ```
 
-## ⭐ Featured Nx Capabilities
+### 2. Start MongoDB
 
-This repository showcases several powerful Nx features:
-
-### 1. 🔒 Module Boundaries
-
-Enforces architectural constraints using tags. Each package has specific dependencies it can use:
-
-- `scope:shared` (utils) - Can be used by all packages
-- `scope:strings` - Can only depend on shared utilities
-- `scope:async` - Can only depend on shared utilities
-- `scope:colors` - Can only depend on shared utilities
-
-**Try it out:**
-
-```bash
-# See the current project graph and boundaries
-npx nx graph
-
-# View a specific project's details
-npx nx show project @org/strings --web
+```cmd
+docker compose up -d mongo
 ```
 
-[Learn more about module boundaries →](https://nx.dev/docs/features/enforce-module-boundaries)
+### 3. Seed the database
 
-### 2. 🛠️ Custom Run Commands
-
-Packages can define custom commands beyond standard build/test/lint:
-
-```bash
-# Run the custom build-base command for strings package
-npx nx run @org/strings:build-base
-
-# See all available targets for a project
-npx nx show project @org/strings
+```cmd
+npm run seed -w apps/backend
 ```
 
-### 3. 🔧 Self-Healing CI
+### 4. Start backend
 
-The CI pipeline includes `nx fix-ci` which automatically identifies and suggests fixes for common issues. To test it, you can make a change to `async-retry.spec.ts` so that it fails, and create a PR.
+Open a terminal and run:
 
-```bash
-# Run tests and see the failure
-npx nx run @org/async:test
-
-# In CI, this command provides automated fixes
-npx nx fix-ci
+```cmd
+nx serve backend
 ```
 
-[Learn more about self-healing CI →](https://nx.dev/docs/features/ci-features/self-healing-ci)
+### 5. Build and start frontend
 
-### 4. 📦 Package Publishing
+Open another terminal and run:
 
-Manage releases and publishing with Nx Release:
-
-```bash
-# Dry run to see what would be published
-npx nx release --dry-run
-
-# Version and release packages
-npx nx release
-
-# Publish only specific packages
-npx nx release publish --projects=@org/strings,@org/colors
+```cmd
+nx build frontend
+nx start frontend --port=3000
 ```
 
-[Learn more about Nx Release →](https://nx.dev/docs/features/manage-releases)
+### 6. Open the application
 
-## 📁 Project Structure
-
-```
-├── packages/
-│   ├── strings/     [scope:strings] - String utilities (publishable)
-│   ├── async/       [scope:async]   - Async utilities (publishable)
-│   ├── colors/      [scope:colors]  - Color utilities (publishable)
-│   └── utils/       [scope:shared]  - Shared utilities (private)
-├── nx.json          - Nx configuration
-├── tsconfig.json    - TypeScript configuration
-└── eslint.config.mjs - ESLint with module boundary rules
+```text
+http://localhost:3000
 ```
 
-## 🏷️ Understanding Tags
+---
 
-This repository uses tags to enforce module boundaries:
+## Recommended Local Startup
 
-| Package        | Tag             | Can Import From        |
-| -------------- | --------------- | ---------------------- |
-| `@org/utils`   | `scope:shared`  | Nothing (base library) |
-| `@org/strings` | `scope:strings` | `scope:shared`         |
-| `@org/async`   | `scope:async`   | `scope:shared`         |
-| `@org/colors`  | `scope:colors`  | `scope:shared`         |
+This is the most reliable startup method for the project.
 
-The ESLint configuration enforces these boundaries, preventing circular dependencies and maintaining clean architecture.
+### One-command startup
 
-## 🧪 Testing Module Boundaries
+Create `start.ps1` in the project root:
 
-To see module boundary enforcement in action:
+```powershell
+# start.ps1
+# Starts MongoDB in Docker, seeds the database,
+# and starts backend and frontend.
 
-1. Try importing `@org/colors` into `@org/strings`
-2. Run `npx nx run @org/strings:lint`
-3. You'll see an error about violating module boundaries
+$ErrorActionPreference = "Stop"
 
-## 📚 Useful Commands
+Write-Host "Starting MongoDB..." -ForegroundColor Cyan
+docker compose up -d mongo
 
-```bash
-# Project exploration
-npx nx graph                                    # Interactive dependency graph
-npx nx list                                     # List installed plugins
-npx nx show project @org/strings --web              # View project details
+Write-Host "Waiting for MongoDB to become healthy..." -ForegroundColor Cyan
 
-# Development
-npx nx run @org/strings:build                           # Build a specific package
-npx nx run @org/async:test                              # Test a specific package
-npx nx run @org/colors:lint                             # Lint a specific package
+$maxAttempts = 30
+$attempt = 0
+$healthy = $false
 
-# Running multiple tasks
-npx nx run-many -t build                       # Build all projects
-npx nx run-many -t test --parallel=3          # Test in parallel
-npx nx run-many -t lint test build            # Run multiple targets
+while ($attempt -lt $maxAttempts) {
+    $status = docker inspect --format "{{.State.Health.Status}}" insureflow-mongo 2>$null
 
-# Affected commands (great for CI)
-npx nx affected -t build                       # Build only affected projects
-npx nx affected -t test                        # Test only affected projects
+    if ($status -eq "healthy") {
+        $healthy = $true
+        break
+    }
 
-# Release management
-npx nx release --dry-run                       # Preview release changes
-npx nx release                                 # Create a new release
+    $attempt++
+    Start-Sleep -Seconds 1
+}
+
+if (-not $healthy) {
+    Write-Host "MongoDB did not become healthy." -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "MongoDB is ready." -ForegroundColor Green
+
+Write-Host "Seeding database..." -ForegroundColor Cyan
+npm run seed -w apps/backend
+
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Database seeding failed." -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "Starting backend..." -ForegroundColor Cyan
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "nx serve backend"
+
+Write-Host "Starting frontend..." -ForegroundColor Cyan
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "nx build frontend; nx start frontend --port=3000"
+
+Write-Host ""
+Write-Host "InsureFlow is starting:" -ForegroundColor Green
+Write-Host "Frontend: http://localhost:3000"
+Write-Host "Backend:  http://localhost:3333"
+Write-Host "MongoDB:  mongodb://localhost:27017/insureflow"
 ```
 
-## Nx Cloud
+Run it using:
 
-Nx Cloud ensures a [fast and scalable CI](https://nx.dev/nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+```cmd
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
 
-- [Remote caching](https://nx.dev/docs/features/ci-features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/docs/features/ci-features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/docs/features/ci-features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/docs/features/ci-features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Optional npm command
 
-## Install Nx Console
+Add this script to the root `package.json`:
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+```json
+"scripts": {
+  "start:all": "powershell -ExecutionPolicy Bypass -File ./start.ps1"
+}
+```
 
-[Install Nx Console &raquo;](https://nx.dev/docs/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Then run:
 
-## 🔗 Learn More
+```cmd
+npm run start:all
+```
 
-- [Nx Documentation](https://nx.dev/docs)
-- [Crafting Your Workspace Tutorial](https://nx.dev/docs/getting-started/tutorials/crafting-your-workspace)
-- [Module Boundaries](https://nx.dev/docs/features/enforce-module-boundaries)
-- [Releasing Packages](https://nx.dev/docs/features/manage-releases)
-- [Nx Cloud](https://nx.dev/nx-cloud)
+---
 
-## 💬 Community
+## Docker Setup
 
-Join the Nx community:
+The repository includes a Docker Compose configuration for MongoDB.
 
-- [Discord](https://go.nx.dev/community)
-- [X (Twitter)](https://twitter.com/nxdevtools)
-- [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [YouTube](https://www.youtube.com/@nxdevtools)
-- [Blog](https://nx.dev/blog)
+### Start MongoDB
+
+```cmd
+docker compose up -d mongo
+```
+
+### Stop MongoDB
+
+```cmd
+docker compose down
+```
+
+### Stop MongoDB and remove data
+
+```cmd
+docker compose down -v
+```
+
+### docker-compose.yml
+
+```yaml
+services:
+  mongo:
+    image: mongo:7
+    container_name: insureflow-mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mongo_data:
+```
+
+### Important Docker Note
+
+The application is designed to run locally while MongoDB runs in Docker.
+
+Do **not** mount the Windows `node_modules` directory into a Linux container.
+
+Windows-installed dependencies include native binaries such as:
+
+```text
+@esbuild/win32-x64
+```
+
+A Linux container requires:
+
+```text
+@esbuild/linux-x64
+```
+
+Attempting to reuse Windows dependencies inside a Linux container can cause errors such as:
+
+```text
+You installed esbuild for another platform than the one you're currently using.
+```
+
+For full containerization, each container must install its own Linux dependencies.
+
+---
+
+## Application URLs
+
+| Service     | URL                                  |
+| ----------- | ------------------------------------ |
+| Frontend    | http://localhost:3000                |
+| Backend API | http://localhost:3333                |
+| MongoDB     | mongodb://localhost:27017/insureflow |
+
+---
+
+## User Roles
+
+| Role               | Access                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| Super Admin        | Platform-level administration and organization management                                  |
+| Organization Admin | Insurance products, forms, workflows, users, and organization settings                     |
+| Claims Officer     | Claim review, document verification, additional-information requests, and claim forwarding |
+| Reviewer           | Approval or rejection of claims assigned through workflow stages                           |
+| Customer           | Claim creation, document upload, submission, and status tracking                           |
+
+---
+
+## Core Modules
+
+### Organizations
+
+Each organization has isolated data. Users, products, forms, workflows, claims, documents, and reports are scoped to their organization.
+
+### Insurance Products
+
+Administrators create insurance products and configure their claim requirements.
+
+### Dynamic Forms
+
+Claim forms are created visually and stored as JSON schemas.
+
+### Approval Workflows
+
+Approval workflows define how claims move through review and approval stages.
+
+### Claims
+
+Claims are created from published forms and processed through configured workflows.
+
+### Documents
+
+Customers upload supporting documents, while reviewers verify and comment on them.
+
+### Notifications
+
+The system notifies users about claim assignments, decisions, and required actions.
+
+### Audit Logs
+
+The platform records important claim and workflow activity for traceability.
+
+---
+
+## Dynamic Forms and Workflows
+
+### Form Versioning
+
+Forms support draft and published versions.
+
+- Draft versions can be edited safely.
+- Published versions are used by new claims.
+- Existing claims retain the exact form version used at submission.
+
+### Workflow Versioning
+
+Workflows also support draft and published versions.
+
+- Existing claims continue using their original workflow version.
+- New claims use the latest published workflow version.
+- Administrators can update workflows without breaking active claims.
+
+### Example Scenario
+
+An administrator modifies a published claim form and approval workflow while several claims are being processed.
+
+- Existing claims continue using their original versions.
+- New claims use the latest published versions.
+- Claim history remains accurate and auditable.
+
+---
+
+## Claim Lifecycle
+
+```text
+Draft
+  ↓
+Submitted
+  ↓
+Under Review
+  ↓
+Additional Information Requested
+  ↓
+Approval Stage
+  ↓
+Approved / Rejected
+```
+
+### Claim States
+
+| Status                           | Description                                 |
+| -------------------------------- | ------------------------------------------- |
+| Draft                            | Claim created but not submitted             |
+| Submitted                        | Claim submitted for review                  |
+| Under Review                     | Claim is being reviewed                     |
+| Additional Information Requested | Customer must provide more information      |
+| Approved                         | Claim approved                              |
+| Rejected                         | Claim rejected                              |
+| Escalated                        | Claim escalated according to workflow rules |
+
+---
+
+## Database Seeding
+
+The project includes a seeder that creates:
+
+- 3 organizations
+- 20 users
+- 5 insurance products
+- 5 dynamic forms
+- 5 approval workflows
+- 100 claims across multiple statuses
+
+Run the seeder:
+
+```cmd
+npm run seed -w apps/backend
+```
+
+The seed command executes:
+
+```cmd
+tsx --env-file=.env src/database/seeders/seed.ts
+```
+
+---
+
+## API Overview
+
+The backend exposes REST APIs under:
+
+```text
+http://localhost:3333/api
+```
+
+### Example Endpoints
+
+| Method | Endpoint                       | Description                    |
+| ------ | ------------------------------ | ------------------------------ |
+| POST   | `/api/auth/register`           | Register a user                |
+| POST   | `/api/auth/login`              | Authenticate a user            |
+| GET    | `/api/claims`                  | Retrieve paginated claims      |
+| POST   | `/api/claims`                  | Create a claim                 |
+| GET    | `/api/claims/:id`              | Retrieve claim details         |
+| PATCH  | `/api/claims/:id`              | Update claim information       |
+| POST   | `/api/claims/:id/submit`       | Submit a claim                 |
+| POST   | `/api/claims/:id/documents`    | Upload claim documents         |
+| POST   | `/api/claims/:id/request-info` | Request additional information |
+| POST   | `/api/claims/:id/approve`      | Approve a claim                |
+| POST   | `/api/claims/:id/reject`       | Reject a claim                 |
+
+### Query Parameters
+
+Claims support:
+
+```text
+?page=1
+&limit=50
+&search=value
+&status=approved
+&insuranceType=vehicle
+&sortBy=createdAt
+&sortOrder=desc
+```
+
+Example:
+
+```text
+GET /api/claims?page=1&limit=50&status=approved&insuranceType=vehicle
+```
+
+---
+
+## Testing
+
+Automated tests cover:
+
+- Organization isolation
+- Role permissions
+- Conditional form logic
+- Backend validation
+- Workflow transitions
+- Version management
+- Unauthorized approval attempts
+
+Run tests:
+
+```cmd
+nx test backend
+```
+
+---
+
+## Troubleshooting
+
+### Docker is not running
+
+Error:
+
+```text
+failed to connect to the docker API
+```
+
+Solution:
+
+1. Open Docker Desktop.
+2. Wait until Docker Desktop is running.
+3. Run:
+
+```cmd
+docker version
+```
+
+Then rerun:
+
+```cmd
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+### Seed fails with `tsx: not found`
+
+This means dependencies are not available in the execution environment.
+
+Run:
+
+```cmd
+npm install
+npm run seed -w apps/backend
+```
+
+### Seed fails with esbuild platform error
+
+Error:
+
+```text
+@esbuild/win32-x64 is present but this platform needs @esbuild/linux-x64
+```
+
+This occurs when Windows `node_modules` are used inside a Linux Docker container.
+
+Solution:
+
+- Run seed, backend, and frontend locally.
+- Run only MongoDB inside Docker.
+- Do not mount Windows `node_modules` into Linux containers.
+
+### Backend cannot connect to MongoDB
+
+If backend runs locally, use:
+
+```env
+MONGO_URI=mongodb://localhost:27017/insureflow
+```
+
+If backend runs inside Docker, use:
+
+```env
+MONGO_URI=mongodb://mongo:27017/insureflow
+```
+
+### Frontend does not open
+
+Ensure the frontend is running:
+
+```cmd
+nx build frontend
+nx start frontend --port=3000
+```
+
+Then open:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## Git Commit
+
+After adding the README and startup files, commit the work:
+
+```cmd
+git add README.md docker-compose.yml start.ps1 package.json
+git commit -m "docs: add complete project readme and local startup instructions"
+```
+
+---
+
+## Summary
+
+InsureFlow provides a configurable, multi-tenant insurance claims platform with dynamic forms, approval workflows, document management, rule-based processing, versioning, notifications, audit trails, and reporting.
+
+The recommended execution approach is:
+
+```cmd
+docker compose up -d mongo
+npm run seed -w apps/backend
+nx serve backend
+nx build frontend
+nx start frontend --port=3000
+```
+
+Or use the provided one-command script:
+
+```cmd
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```

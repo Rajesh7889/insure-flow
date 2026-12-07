@@ -22,14 +22,6 @@ import {
 
 type TUserRole = 'SUPER_ADMIN' | 'ORGANIZATION_ADMIN' | 'CLAIMS_OFFICER' | 'REVIEWER' | 'CUSTOMER';
 
-type TUser = {
-  id: string;
-  organizationId: string;
-  name?: string;
-  email: string;
-  role: TUserRole;
-};
-
 type TAuthContextValue = {
   state: TAuthState;
   login: (payload: TLoginPayload) => Promise<void>;

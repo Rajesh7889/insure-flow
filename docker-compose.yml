@@ -1,12 +1,16 @@
 services:
   mongo:
     image: mongo:7
-    container_name: ensureflow-mongo
-    restart: unless-stopped
+    container_name: insureflow-mongo
     ports:
       - '27017:27017'
     volumes:
-      - mongo-data:/data/db
+      - mongo_data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
-  mongo-data:
+  mongo_data:

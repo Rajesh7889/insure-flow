@@ -1,12 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useAuthContext } from '@/contexts';
 import { Button } from '@/components';
 
 export default function LoginPage() {
-  const router = useRouter();
   const { state, login, clearError } = useAuthContext();
 
   const [email, setEmail] = useState('');
@@ -17,7 +15,7 @@ export default function LoginPage() {
     clearError();
 
     try {
-      const res = await login({ email, password });
+      await login({ email, password });
 
       // const user = state.user;
       // console.log(res);
