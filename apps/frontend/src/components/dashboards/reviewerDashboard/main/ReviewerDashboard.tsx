@@ -15,7 +15,7 @@ export function ReviewerDashboard(props: TReviewerDashboardProps) {
       <main className="w-full space-y-4 p-4 md:p-6">
         <ReviewerHeader {...props} />
 
-        <div className="min-h-[600px] rounded-xl bg-(--primary) p-4 shadow-sm md:p-6">
+        <div className="min-h-[600px] rounded-md bg-(--primary) p-4 shadow-sm md:p-6">
           <ReviewerDashboardViews {...props} />
         </div>
       </main>

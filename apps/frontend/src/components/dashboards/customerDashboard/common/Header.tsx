@@ -46,7 +46,7 @@ export function CustomerHeader(props: TCustomerDashboardProps) {
   const content = headerContent[view] ?? headerContent.overview;
 
   return (
-    <header className="rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm">
+    <header className="rounded-md border border-base-300 bg-base-100 p-4 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold">{content.title}</h1>

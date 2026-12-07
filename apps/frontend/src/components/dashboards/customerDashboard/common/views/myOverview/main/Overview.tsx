@@ -5,7 +5,7 @@ export function OverviewView() {
     <div className="space-y-6">
       <OverviewMetrics />
 
-      <div className="rounded-xl border border-base-300 bg-base-100 p-4">
+      <div className="rounded-md border border-base-300 bg-base-100 p-4">
         <h2 className="font-semibold">Recent Activity</h2>
 
         <p className="text-sm text-base-content/70">

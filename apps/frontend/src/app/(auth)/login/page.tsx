@@ -17,32 +17,53 @@ export default function LoginPage() {
     clearError();
 
     try {
-      await login({ email, password });
-      router.replace('/dashboard');
+      const res = await login({ email, password });
+
+      // const user = state.user;
+      // console.log(res);
+      // if (user) {
+      //   router.replace(getRoleDashboardRoute(user.role as TUserRole));
+
+      //   return;
+      // }
+      // console.log(user);
+      // router.replace('/customer?view=overview');
     } catch {
       // Error is already stored in auth context.
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-base-200 p-4">
-      <div className="card w-full max-w-md bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h1 className="card-title text-2xl">InsureFlow</h1>
+    <main className="flex min-h-screen items-center justify-center bg-(--tertiary) p-4">
+      <div className="card w-full max-w-md bg-gray-900 shadow-xl">
+        <div className="card-body bg-(--secondary)">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-(--theme)">
+              <span className="text-lg font-bold text-gray-100">IF</span>
+            </div>
 
-          <p className="text-base-content/70">Sign in to manage insurance claims and approvals.</p>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-100">InsureFlow</h1>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <p className="text-sm text-gray-300">Insurance claims and approvals</p>
+            </div>
+          </div>
+
+          <p className="mt-4 text-sm text-gray-300">
+            Sign in to manage insurance claims and approvals.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="form-control">
               <label className="label">
-                <span className="label-text">Email</span>
+                <span className="label-text text-gray-300">Email</span>
               </label>
 
               <input
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="input input-bordered w-full"
+                className="input input-bordered w-full bg-(--tertiary) text-gray-100 placeholder-gray-500"
                 placeholder="org.admin.1@insurance.com"
                 required
               />
@@ -50,14 +71,14 @@ export default function LoginPage() {
 
             <div className="form-control">
               <label className="label">
-                <span className="label-text">Password</span>
+                <span className="label-text text-gray-300">Password</span>
               </label>
 
               <input
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="input input-bordered w-full"
+                className="input input-bordered w-full bg-(--tertiary) text-gray-100 placeholder-gray-500"
                 placeholder="Password123"
                 required
               />
@@ -73,6 +94,21 @@ export default function LoginPage() {
           </form>
         </div>
       </div>
-    </div>
+    </main>
   );
+}
+
+export type TUserRole =
+  'SUPER_ADMIN' | 'ORGANIZATION_ADMIN' | 'CLAIMS_OFFICER' | 'REVIEWER' | 'CUSTOMER';
+
+const roleDashboardRoutes: Record<TUserRole, string> = {
+  SUPER_ADMIN: '/super-admin?view=overview',
+  ORGANIZATION_ADMIN: '/organization-admin?view=overview',
+  CLAIMS_OFFICER: '/claims-officer?view=overview',
+  REVIEWER: '/reviewer?view=overview',
+  CUSTOMER: '/customer?view=overview',
+};
+
+export function getRoleDashboardRoute(role: TUserRole): string {
+  return roleDashboardRoutes[role] ?? '/customer?view=overview';
 }

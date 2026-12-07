@@ -22,7 +22,7 @@ insuranceProductRouter.use(authenticate);
 
 insuranceProductRouter.post(
   '/',
-  requireRoles('ORGANIZATION_ADMIN'),
+  requireRoles('SUPER_ADMIN', 'ORGANIZATION_ADMIN'),
   validate(createInsuranceProductSchema, 'body'),
   createProduct,
 );

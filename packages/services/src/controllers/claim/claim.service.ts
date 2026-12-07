@@ -317,10 +317,11 @@ export class ClaimService {
     organizationId: string,
     userId: string,
     userRole: string,
+    claimId: string,
     input: TClaimActionInput,
   ): Promise<ClaimDocument> {
     const claim = await ClaimModel.findOne({
-      _id: new Types.ObjectId(input.claimId),
+      _id: new Types.ObjectId(claimId),
       organizationId: new Types.ObjectId(organizationId),
     });
 

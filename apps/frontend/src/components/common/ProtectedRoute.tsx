@@ -22,7 +22,7 @@ export function ProtectedRoute({ children, allowedRoles }: TProtectedRouteProps)
     }
 
     if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(state.user.role)) {
-      router.replace('/dashboard');
+      router.replace('/');
     }
   }, [state.isLoading, state.isAuthenticated, state.user, allowedRoles, pathname, router]);
 

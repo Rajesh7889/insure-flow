@@ -75,8 +75,8 @@ export function SideNavs({ view }: TCustomerDashboardProps) {
               return (
                 <Link key={item.value} href={`/customer?view=${item.value}`}>
                   <div
-                    className={`flex items-center gap-2 rounded-lg p-2 text-sm transition ${
-                      isActive ? 'bg-primary text-primary-content' : 'hover:bg-base-200'
+                    className={`flex items-center gap-2 rounded-sm p-2 text-sm transition ${
+                      isActive ? 'bg-theme text-primary-content' : 'hover:bg-base-200'
                     }`}
                   >
                     <Icon className="h-4 w-4" />

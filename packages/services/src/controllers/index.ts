@@ -6,3 +6,4 @@ export * from './claim/index.js';
 export * from './documents/index.js';
 export * from './notification/index.js';
 export * from './dashboard/index.js';
+export * from './organization/index.js';

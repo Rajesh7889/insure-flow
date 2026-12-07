@@ -14,8 +14,7 @@ export const submitClaimSchema = z.object({
 });
 
 export const claimActionSchema = z.object({
-  claimId: objectIdStringSchema,
-  action: z.enum(['SUBMIT', 'APPROVE', 'REJECT', 'REQUEST_INFORMATION', 'FORWARD']),
+  action: z.enum(['APPROVE', 'REJECT', 'REQUEST_INFORMATION', 'FORWARD']),
   comment: z.string().trim().max(2000).optional(),
   requestedInformation: z.string().trim().max(2000).optional(),
   nextStageId: objectIdStringSchema.optional(),

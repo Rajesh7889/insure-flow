@@ -65,6 +65,15 @@ async function seedUsers(organizationIds: mongoose.Types.ObjectId[]) {
 
   const users = [];
 
+  users.push({
+    organizationId: organizationIds[0],
+    name: 'Super Admin',
+    email: 'super.admin@insureflow.com',
+    passwordHash,
+    role: 'SUPER_ADMIN',
+    isActive: true,
+  });
+
   for (
     let organizationIndex = 0;
     organizationIndex < organizationIds.length;

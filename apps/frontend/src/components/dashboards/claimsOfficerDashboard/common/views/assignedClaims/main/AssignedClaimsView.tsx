@@ -7,14 +7,17 @@ import { ClaimStatusBadge } from '@/components/dashboards/customerDashboard/comm
 
 type TClaim = {
   _id: string;
-  claimNumber?: string;
-  title?: string;
-  requestedAmount?: number;
+  amount: number;
   status: string;
+  currentStageId?: string;
+  formData: {
+    description?: string;
+  };
 };
 
 export function AssignedClaimsView() {
   const router = useRouter();
+
   const [claims, setClaims] = useState<TClaim[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -24,10 +27,17 @@ export function AssignedClaimsView() {
 
     async function loadClaims() {
       try {
-        const response = await apiClient.get('/claims/assigned');
+        const response = await apiClient.get('/claims', {
+          params: {
+            status: 'UNDER_REVIEW',
+            page: 1,
+            limit: 50,
+          },
+        });
 
         if (!ignore) {
           setClaims(response.data.data.items ?? []);
+
           setIsLoading(false);
         }
       } catch (err) {
@@ -54,14 +64,15 @@ export function AssignedClaimsView() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-(--secondary)">
+      <div className="overflow-x-auto rounded-md border border-(--secondary)">
         <table className="table">
           <thead>
-            <tr className="bg-(--secondary) text-(--primary)">
+            <tr className="bg-(--secondary) text-gray-100">
               <th>Claim</th>
-              <th>Title</th>
-              <th>Requested Amount</th>
+              <th>Description</th>
+              <th>Claim Amount</th>
               <th>Status</th>
+              <th>Current Stage</th>
               <th />
             </tr>
           </thead>
@@ -69,7 +80,7 @@ export function AssignedClaimsView() {
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={5} className="text-center">
+                <td colSpan={6} className="text-center">
                   <span className="loading loading-spinner" />
                 </td>
               </tr>
@@ -77,7 +88,7 @@ export function AssignedClaimsView() {
 
             {!isLoading && claims.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center text-(--tertiary)">
+                <td colSpan={6} className="text-center text-gray-500">
                   No assigned claims found.
                 </td>
               </tr>
@@ -86,15 +97,17 @@ export function AssignedClaimsView() {
             {!isLoading &&
               claims.map((claim) => (
                 <tr key={claim._id}>
-                  <td>{claim.claimNumber ?? claim._id}</td>
+                  <td>{claim._id}</td>
 
-                  <td>{claim.title ?? '-'}</td>
+                  <td>{claim.formData?.description ?? '-'}</td>
 
-                  <td>{claim.requestedAmount ?? 0}</td>
+                  <td>{claim.amount ?? 0}</td>
 
                   <td>
                     <ClaimStatusBadge status={claim.status} />
                   </td>
+
+                  <td>{claim.currentStageId ?? '-'}</td>
 
                   <td>
                     <button

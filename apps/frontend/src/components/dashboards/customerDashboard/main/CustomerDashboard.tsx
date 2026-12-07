@@ -13,7 +13,7 @@ export function CustomerDashboard(props: TCustomerDashboardProps) {
       <main className="w-full space-y-4 p-4 md:p-6">
         <CustomerHeader {...props} />
 
-        <div className="min-h-[600px] rounded-xl bg-base-100 p-4 shadow-sm md:p-6">
+        <div className="min-h-[600px] rounded-md bg-base-100 p-4 shadow-sm md:p-6">
           <CustomerDashboardViews {...props} />
         </div>
       </main>

@@ -7,11 +7,15 @@ import { ClaimStatusBadge } from '@/components/dashboards/customerDashboard/comm
 
 type TClaim = {
   _id: string;
-  claimNumber?: string;
-  title?: string;
-  description?: string;
-  requestedAmount?: number;
+  amount: number;
+  approvedAmount: number;
   status: string;
+  currentStageId?: string;
+  formData: {
+    incidentDate?: string;
+    estimatedAmount?: number;
+    description?: string;
+  };
 };
 
 type TClaimReviewViewProps = {
@@ -52,14 +56,15 @@ export function ClaimReviewView({ claimId }: TClaimReviewViewProps) {
     };
   }, [claimId]);
 
-  async function updateStatus(status: string) {
+  async function performAction(action: 'REQUEST_INFORMATION' | 'APPROVE') {
     setIsActionLoading(true);
     setError(null);
 
     try {
-      await apiClient.patch(`/claims/${claimId}/status`, {
-        status,
-        comment,
+      await apiClient.post(`/claims/${claimId}/actions`, {
+        action,
+        comment: comment || undefined,
+        requestedInformation: action === 'REQUEST_INFORMATION' ? comment || undefined : undefined,
       });
 
       const response = await apiClient.get(`/claims/${claimId}`);
@@ -81,6 +86,8 @@ export function ClaimReviewView({ claimId }: TClaimReviewViewProps) {
     );
   }
 
+  const canTakeAction = claim?.status === 'UNDER_REVIEW';
+
   return (
     <div className="space-y-6">
       {error && (
@@ -89,55 +96,81 @@ export function ClaimReviewView({ claimId }: TClaimReviewViewProps) {
         </div>
       )}
 
-      <div className="rounded-xl border border-(--secondary) bg-(--primary) p-4">
+      <div className="rounded-md border border-(--secondary) bg-(--primary) p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-(--primary)">{claim?.title ?? 'Claim Review'}</h2>
+          <h2 className="text-lg font-bold text-gray-100">Claim Review</h2>
 
           {claim && <ClaimStatusBadge status={claim.status} />}
         </div>
 
-        <p className="text-sm text-(--secondary)">{claim?.claimNumber ?? claim?._id}</p>
+        <p className="text-sm text-gray-300">{claim?._id}</p>
 
-        <div className="mt-4">
-          <p className="text-sm text-(--tertiary)">Requested Amount</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <p className="text-sm text-gray-500">Claim Amount</p>
 
-          <p className="font-medium text-(--primary)">{claim?.requestedAmount ?? 0}</p>
+            <p className="font-medium text-gray-100">{claim?.amount ?? 0}</p>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Current Stage</p>
+
+            <p className="text-gray-100">{claim?.currentStageId ?? '-'}</p>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Incident Date</p>
+
+            <p className="text-gray-100">{claim?.formData?.incidentDate ?? '-'}</p>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Estimated Amount</p>
+
+            <p className="text-gray-100">{claim?.formData?.estimatedAmount ?? 0}</p>
+          </div>
         </div>
 
-        {claim?.description && (
+        {claim?.formData?.description && (
           <div className="mt-4">
-            <p className="text-sm text-(--tertiary)">Description</p>
+            <p className="text-sm text-gray-500">Description</p>
 
-            <p className="text-(--primary)">{claim.description}</p>
+            <p className="text-gray-100">{claim.formData.description}</p>
           </div>
         )}
       </div>
 
-      <div className="rounded-xl border border-(--secondary) bg-(--primary) p-4">
-        <h3 className="font-semibold text-(--primary)">Officer Action</h3>
+      {canTakeAction ? (
+        <div className="rounded-md border border-(--secondary) bg-(--primary) p-4">
+          <h3 className="font-semibold text-gray-100">Officer Action</h3>
 
-        <textarea
-          className="textarea textarea-bordered mt-3 w-full"
-          placeholder="Add review comment"
-          value={comment}
-          onChange={(event) => setComment(event.target.value)}
-        />
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            label="Request Information"
-            variant="outline"
-            isLoading={isActionLoading}
-            onClick={() => updateStatus('INFO_REQUESTED')}
+          <textarea
+            className="textarea textarea-bordered mt-3 w-full bg-gray-800 text-gray-100"
+            placeholder="Add review comment or information request"
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
           />
 
-          <Button
-            label="Forward for Approval"
-            isLoading={isActionLoading}
-            onClick={() => updateStatus('UNDER_REVIEW')}
-          />
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              label="Request Information"
+              variant="outline"
+              isLoading={isActionLoading}
+              onClick={() => performAction('REQUEST_INFORMATION')}
+            />
+
+            <Button
+              label="Forward for Approval"
+              isLoading={isActionLoading}
+              onClick={() => performAction('APPROVE')}
+            />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="alert alert-info">
+          <span>This claim is not currently awaiting officer action.</span>
+        </div>
+      )}
     </div>
   );
 }

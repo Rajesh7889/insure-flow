@@ -15,7 +15,7 @@ export function ClaimsOfficerDashboard(props: TClaimsOfficerDashboardProps) {
       <main className="w-full space-y-4 p-4 md:p-6">
         <OfficerHeader {...props} />
 
-        <div className="min-h-[600px] rounded-xl bg-(--primary) p-4 shadow-sm md:p-6">
+        <div className="min-h-[600px] rounded-md bg-(--primary) p-4 shadow-sm md:p-6">
           <OfficerDashboardViews {...props} />
         </div>
       </main>

@@ -5,20 +5,21 @@ import apiClient from '@/lib/api-client';
 
 type TClaim = {
   _id: string;
-  claimNumber?: string;
-  title?: string;
-  requestedAmount?: number;
+  amount: number;
   status: string;
+  formData: {
+    description?: string;
+  };
 };
 
 const statusClasses: Record<string, string> = {
   DRAFT: 'badge-ghost',
   SUBMITTED: 'badge-info',
   UNDER_REVIEW: 'badge-warning',
-  INFO_REQUESTED: 'badge-warning',
+  AWAITING_INFORMATION: 'badge-warning',
   APPROVED: 'badge-success',
   REJECTED: 'badge-error',
-  ESCALATED: 'badge-warning',
+  CANCELLED: 'badge-ghost',
 };
 
 export function ClaimsView() {
@@ -31,10 +32,16 @@ export function ClaimsView() {
 
     async function loadClaims() {
       try {
-        const response = await apiClient.get('/claims');
+        const response = await apiClient.get('/claims', {
+          params: {
+            page: 1,
+            limit: 50,
+          },
+        });
 
         if (!ignore) {
           setClaims(response.data.data.items ?? []);
+
           setIsLoading(false);
         }
       } catch (err) {
@@ -61,13 +68,13 @@ export function ClaimsView() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-(--secondary)">
+      <div className="overflow-x-auto rounded-md border border-(--secondary)">
         <table className="table">
           <thead>
-            <tr className="bg-(--secondary) text-(--primary)">
+            <tr className="bg-(--secondary) text-gray-100">
               <th>Claim</th>
-              <th>Title</th>
-              <th>Requested Amount</th>
+              <th>Description</th>
+              <th>Claim Amount</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -83,7 +90,7 @@ export function ClaimsView() {
 
             {!isLoading && claims.length === 0 && (
               <tr>
-                <td colSpan={4} className="text-center text-(--tertiary)">
+                <td colSpan={4} className="text-center text-gray-500">
                   No claims found.
                 </td>
               </tr>
@@ -92,11 +99,11 @@ export function ClaimsView() {
             {!isLoading &&
               claims.map((claim) => (
                 <tr key={claim._id}>
-                  <td>{claim.claimNumber ?? claim._id}</td>
+                  <td>{claim._id}</td>
 
-                  <td>{claim.title ?? '-'}</td>
+                  <td>{claim.formData?.description ?? '-'}</td>
 
-                  <td>{claim.requestedAmount ?? 0}</td>
+                  <td>{claim.amount ?? 0}</td>
 
                   <td>
                     <span className={`badge ${statusClasses[claim.status] ?? 'badge-outline'}`}>

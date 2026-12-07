@@ -7,10 +7,11 @@ import { ClaimStatusBadge } from '../../myClaims/common/ClaimStatusBadge';
 
 type TClaim = {
   _id: string;
-  claimNumber?: string;
-  title?: string;
-  requestedAmount?: number;
+  amount: number;
   status: string;
+  formData: {
+    description?: string;
+  };
 };
 
 export function MyClaimsView() {
@@ -63,10 +64,10 @@ export function MyClaimsView() {
       <div className="overflow-x-auto rounded-xl border border-(--secondary)">
         <table className="table">
           <thead>
-            <tr className="bg-(--primary) text-(--primary)">
+            <tr className="bg-(--secondary) text-gray-100">
               <th>Claim</th>
-              <th>Title</th>
-              <th>Requested Amount</th>
+              <th>Description</th>
+              <th>Amount</th>
               <th>Status</th>
               <th />
             </tr>
@@ -83,7 +84,7 @@ export function MyClaimsView() {
 
             {!isLoading && claims.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center text-(--tertiary)">
+                <td colSpan={5} className="text-center text-gray-500">
                   No claims found.
                 </td>
               </tr>
@@ -92,11 +93,11 @@ export function MyClaimsView() {
             {!isLoading &&
               claims.map((claim) => (
                 <tr key={claim._id}>
-                  <td>{claim.claimNumber ?? claim._id}</td>
+                  <td>{claim._id}</td>
 
-                  <td>{claim.title ?? '-'}</td>
+                  <td>{claim.formData?.description ?? '-'}</td>
 
-                  <td>{claim.requestedAmount ?? 0}</td>
+                  <td>{claim.amount ?? 0}</td>
 
                   <td>
                     <ClaimStatusBadge status={claim.status} />

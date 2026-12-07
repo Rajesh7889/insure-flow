@@ -60,10 +60,10 @@ export function ClaimFormsView() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-(--secondary)">
+      <div className="overflow-x-auto rounded-md border border-(--secondary)">
         <table className="table">
           <thead>
-            <tr className="bg-(--secondary) text-(--primary)">
+            <tr className="bg-(--secondary) text-gray-100">
               <th>Form</th>
               <th>Version</th>
               <th>Status</th>
@@ -82,7 +82,7 @@ export function ClaimFormsView() {
 
             {!isLoading && forms.length === 0 && (
               <tr>
-                <td colSpan={4} className="text-center text-(--tertiary)">
+                <td colSpan={4} className="text-center text-gray-500">
                   No claim forms found.
                 </td>
               </tr>

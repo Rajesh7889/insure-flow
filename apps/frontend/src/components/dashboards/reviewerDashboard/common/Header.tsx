@@ -58,19 +58,19 @@ export function ReviewerHeader(props: TReviewerDashboardProps) {
   const content = headerContent[view] ?? headerContent.overview;
 
   return (
-    <header className="rounded-xl border border-(--secondary) bg-(--primary) p-4 shadow-sm">
+    <header className="rounded-md border border-(--secondary) bg-(--primary) p-4 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-(--primary)">{content.title}</h1>
+          <h1 className="text-xl font-bold text-gray-100">{content.title}</h1>
 
-          <p className="text-sm text-(--secondary)">{content.description}</p>
+          <p className="text-sm text-gray-300">{content.description}</p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <p className="text-sm font-medium text-(--primary)">{state.user?.name}</p>
+            <p className="text-sm font-medium text-gray-100">{state.user?.name}</p>
 
-            <p className="text-xs text-(--tertiary)">Reviewer</p>
+            <p className="text-xs text-gray-500">Reviewer</p>
           </div>
 
           <Button label="Logout" variant="outline" onClick={logout} />

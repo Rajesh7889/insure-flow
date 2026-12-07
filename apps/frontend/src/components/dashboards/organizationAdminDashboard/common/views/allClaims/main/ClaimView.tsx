@@ -63,10 +63,10 @@ export function ClaimsView() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-(--secondary)">
+      <div className="overflow-x-auto rounded-md border border-(--secondary)">
         <table className="table">
           <thead>
-            <tr className="bg-(--secondary) text-(--primary)">
+            <tr className="bg-(--secondary) text-gray-100">
               <th>Claim</th>
               <th>Title</th>
               <th>Requested Amount</th>
@@ -86,7 +86,7 @@ export function ClaimsView() {
 
             {!isLoading && claims.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center text-(--tertiary)">
+                <td colSpan={5} className="text-center text-gray-500">
                   No claims found.
                 </td>
               </tr>

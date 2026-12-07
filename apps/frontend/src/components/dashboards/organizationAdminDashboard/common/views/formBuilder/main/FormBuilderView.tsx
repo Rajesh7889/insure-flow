@@ -1,15 +1,93 @@
 'use client';
 
 import { useState } from 'react';
+import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
+import {
+  SortableContext,
+  arrayMove,
+  verticalListSortingStrategy,
+  useSortable,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import apiClient from '@/lib/api-client';
 import { Button } from '@/components';
 
 type TFormField = {
-  name: string;
+  id: string;
   label: string;
-  type: string;
+  type: 'TEXT' | 'NUMBER' | 'DATE' | 'DROPDOWN' | 'CHECKBOX' | 'RADIO' | 'FILE';
   required: boolean;
 };
+
+function SortableField({
+  field,
+  index,
+  onUpdate,
+  onRemove,
+}: {
+  field: TFormField;
+  index: number;
+  onUpdate: (index: number, key: keyof TFormField, value: string | boolean) => void;
+  onRemove: (index: number) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
+    id: field.id,
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+      className="rounded-xl border border-(--secondary) bg-(--primary) p-4"
+    >
+      <div className="flex items-center justify-between">
+        <button type="button" className="btn btn-xs" {...attributes} {...listeners}>
+          Drag
+        </button>
+
+        <button type="button" className="btn btn-xs btn-error" onClick={() => onRemove(index)}>
+          Remove
+        </button>
+      </div>
+
+      <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <input
+          className="input input-bordered"
+          value={field.label}
+          onChange={(event) => onUpdate(index, 'label', event.target.value)}
+        />
+
+        <select
+          className="select select-bordered"
+          value={field.type}
+          onChange={(event) => onUpdate(index, 'type', event.target.value)}
+        >
+          <option value="TEXT">Text</option>
+          <option value="NUMBER">Number</option>
+          <option value="DATE">Date</option>
+          <option value="DROPDOWN">Dropdown</option>
+          <option value="CHECKBOX">Checkbox</option>
+          <option value="RADIO">Radio Button</option>
+          <option value="FILE">File Upload</option>
+        </select>
+
+        <label className="label cursor-pointer">
+          <span className="label-text">Required</span>
+
+          <input
+            type="checkbox"
+            className="checkbox"
+            checked={field.required}
+            onChange={(event) => onUpdate(index, 'required', event.target.checked)}
+          />
+        </label>
+      </div>
+    </div>
+  );
+}
 
 export function FormBuilderView() {
   const [formName, setFormName] = useState('');
@@ -21,9 +99,9 @@ export function FormBuilderView() {
     setFields((previous) => [
       ...previous,
       {
-        name: `field_${previous.length + 1}`,
+        id: crypto.randomUUID(),
         label: `Field ${previous.length + 1}`,
-        type: 'text',
+        type: 'TEXT',
         required: false,
       },
     ]);
@@ -42,6 +120,24 @@ export function FormBuilderView() {
     );
   }
 
+  function removeField(index: number) {
+    setFields((previous) => previous.filter((_, fieldIndex) => fieldIndex !== index));
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+
+    if (!over || active.id === over.id) {
+      return;
+    }
+
+    const oldIndex = fields.findIndex((field) => field.id === active.id);
+
+    const newIndex = fields.findIndex((field) => field.id === over.id);
+
+    setFields((previous) => arrayMove(previous, oldIndex, newIndex));
+  }
+
   async function saveForm() {
     setIsLoading(true);
     setError(null);
@@ -49,7 +145,10 @@ export function FormBuilderView() {
     try {
       await apiClient.post('/claim-forms', {
         name: formName,
-        fields,
+        definition: {
+          fields,
+          conditionalLogic: [],
+        },
       });
 
       setFormName('');
@@ -66,64 +165,32 @@ export function FormBuilderView() {
       <div className="rounded-xl border border-(--secondary) bg-(--primary) p-4">
         <h2 className="font-semibold text-(--primary)">Dynamic Claim Form Builder</h2>
 
-        <p className="text-sm text-(--secondary)">
-          Add fields, configure validation and save the form definition.
-        </p>
-
-        <div className="form-control mt-4">
-          <label className="label">
-            <span className="label-text">Form Name</span>
-          </label>
-
-          <input
-            className="input input-bordered w-full"
-            value={formName}
-            onChange={(event) => setFormName(event.target.value)}
-          />
-        </div>
+        <input
+          className="input input-bordered mt-4 w-full"
+          placeholder="Form name"
+          value={formName}
+          onChange={(event) => setFormName(event.target.value)}
+        />
       </div>
 
-      <div className="space-y-3">
-        {fields.map((field, index) => (
-          <div
-            key={field.name}
-            className="rounded-xl border border-(--secondary) bg-(--primary) p-4"
-          >
-            <div className="grid gap-3 md:grid-cols-3">
-              <input
-                className="input input-bordered"
-                value={field.label}
-                onChange={(event) => updateField(index, 'label', event.target.value)}
+      <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext
+          items={fields.map((field) => field.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className="space-y-3">
+            {fields.map((field, index) => (
+              <SortableField
+                key={field.id}
+                field={field}
+                index={index}
+                onUpdate={updateField}
+                onRemove={removeField}
               />
-
-              <select
-                className="select select-bordered"
-                value={field.type}
-                onChange={(event) => updateField(index, 'type', event.target.value)}
-              >
-                <option value="text">Text</option>
-                <option value="number">Number</option>
-                <option value="date">Date</option>
-                <option value="dropdown">Dropdown</option>
-                <option value="checkbox">Checkbox</option>
-                <option value="radio">Radio Button</option>
-                <option value="file">File Upload</option>
-              </select>
-
-              <label className="label cursor-pointer">
-                <span className="label-text">Required</span>
-
-                <input
-                  type="checkbox"
-                  className="checkbox"
-                  checked={field.required}
-                  onChange={(event) => updateField(index, 'required', event.target.checked)}
-                />
-              </label>
-            </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </SortableContext>
+      </DndContext>
 
       {error && (
         <div className="alert alert-error">

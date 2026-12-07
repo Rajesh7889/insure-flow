@@ -128,10 +128,10 @@ export function OrganizationsView() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-(--secondary)">
+      <div className="overflow-x-auto rounded-md border border-(--secondary)">
         <table className="table">
           <thead>
-            <tr className="bg-(--secondary) text-(--primary)">
+            <tr className="bg-(--secondary) text-gray-100">
               <th>Name</th>
               <th>Slug</th>
               <th>Status</th>
@@ -149,7 +149,7 @@ export function OrganizationsView() {
 
             {!isLoading && organizations.length === 0 && (
               <tr>
-                <td colSpan={3} className="text-center text-(--tertiary)">
+                <td colSpan={3} className="text-center text-gray-500">
                   No organizations found.
                 </td>
               </tr>

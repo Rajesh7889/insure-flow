@@ -16,6 +16,7 @@ import {
   performClaimAction,
   submitClaim,
   updateDraftClaim,
+  getCustomerClaimSummary,
 } from './claim.controller.js';
 
 const claimRouter = Router();
@@ -24,9 +25,11 @@ claimRouter.use(authenticate);
 
 claimRouter.post('/', requireRoles('CUSTOMER'), validate(createClaimSchema, 'body'), createClaim);
 
+claimRouter.get('/customer/summary', requireRoles('CUSTOMER'), getCustomerClaimSummary);
+
 claimRouter.get(
   '/',
-  requireRoles('CUSTOMER', 'CLAIMS_OFFICER', 'REVIEWER', 'ORGANIZATION_ADMIN'),
+  requireRoles('SUPER_ADMIN', 'ORGANIZATION_ADMIN', 'CLAIMS_OFFICER', 'REVIEWER', 'CUSTOMER'),
   validate(claimFilterSchema, 'query'),
   listClaims,
 );

@@ -24,7 +24,6 @@ export function OverviewMetrics() {
 
       try {
         const response = await apiClient.get('/claims/customer/summary');
-
         if (!ignore) {
           setSummary(response.data.data);
         }
@@ -86,7 +85,7 @@ export function OverviewMetrics() {
       {cards.map((card) => (
         <div
           key={card.label}
-          className="rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm"
+          className="rounded-md border border-base-300 bg-base-100 p-4 shadow-sm"
         >
           <p className="text-sm text-base-content/60">{card.label}</p>
 

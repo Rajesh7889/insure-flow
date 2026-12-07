@@ -1,17 +1,20 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import apiClient from '@/lib/api-client';
 import { Button } from '@/components';
-import { ClaimStatusBadge } from '../../myClaims/common';
+import { ClaimStatusBadge } from '../../myClaims/common/ClaimStatusBadge';
 
 type TClaim = {
   _id: string;
-  claimNumber?: string;
-  title?: string;
-  description?: string;
-  requestedAmount?: number;
+  amount: number;
+  approvedAmount: number;
   status: string;
+  formData: {
+    incidentDate?: string;
+    estimatedAmount?: number;
+    description?: string;
+  };
 };
 
 type TClaimDetailViewProps = {
@@ -24,30 +27,15 @@ export function ClaimDetailView({ claimId }: TClaimDetailViewProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadClaim = useCallback(async () => {
-    try {
-      const response = await apiClient.get(`/claims/${claimId}`);
-
-      setClaim(response.data.data);
-      setError(null);
-      setIsLoading(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load claim');
-
-      setIsLoading(false);
-    }
-  }, [claimId]);
-
   useEffect(() => {
     let ignore = false;
 
-    async function loadClaimData() {
+    async function loadClaim() {
       try {
         const response = await apiClient.get(`/claims/${claimId}`);
 
         if (!ignore) {
           setClaim(response.data.data);
-          setError(null);
           setIsLoading(false);
         }
       } catch (err) {
@@ -59,7 +47,7 @@ export function ClaimDetailView({ claimId }: TClaimDetailViewProps) {
       }
     }
 
-    loadClaimData();
+    loadClaim();
 
     return () => {
       ignore = true;
@@ -71,9 +59,11 @@ export function ClaimDetailView({ claimId }: TClaimDetailViewProps) {
     setError(null);
 
     try {
-      await apiClient.patch(`/claims/${claimId}/submit`, {});
+      await apiClient.post(`/claims/${claimId}/submit`, {});
 
-      await loadClaim();
+      const response = await apiClient.get(`/claims/${claimId}`);
+
+      setClaim(response.data.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to submit claim');
     } finally {
@@ -97,26 +87,46 @@ export function ClaimDetailView({ claimId }: TClaimDetailViewProps) {
         </div>
       )}
 
-      <div className="rounded-xl border border-(--secondary) bg-(--primary) p-4">
+      <div className="rounded-md border border-(--secondary) bg-(--primary) p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-(--primary)">{claim?.title ?? 'Claim'}</h2>
+          <h2 className="text-lg font-bold text-gray-100">Insurance Claim</h2>
 
           {claim && <ClaimStatusBadge status={claim.status} />}
         </div>
 
-        <p className="text-sm text-(--secondary)">{claim?.claimNumber ?? claim?._id}</p>
+        <p className="text-sm text-gray-300">{claim?._id}</p>
 
-        <div className="mt-4">
-          <p className="text-sm text-(--tertiary)">Requested Amount</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <p className="text-sm text-gray-500">Claim Amount</p>
 
-          <p className="font-medium text-(--primary)">{claim?.requestedAmount ?? 0}</p>
+            <p className="font-medium text-gray-100">{claim?.amount ?? 0}</p>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Approved Amount</p>
+
+            <p className="font-medium text-gray-100">{claim?.approvedAmount ?? 0}</p>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Incident Date</p>
+
+            <p className="text-gray-100">{claim?.formData?.incidentDate ?? '-'}</p>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Estimated Amount</p>
+
+            <p className="text-gray-100">{claim?.formData?.estimatedAmount ?? 0}</p>
+          </div>
         </div>
 
-        {claim?.description && (
+        {claim?.formData?.description && (
           <div className="mt-4">
-            <p className="text-sm text-(--tertiary)">Description</p>
+            <p className="text-sm text-gray-500">Description</p>
 
-            <p className="text-(--primary)">{claim.description}</p>
+            <p className="text-gray-100">{claim.formData.description}</p>
           </div>
         )}
 
